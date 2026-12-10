@@ -2,6 +2,7 @@
   var root = document.documentElement;
   var $ = function (s, c) { return (c || document).querySelector(s); };
   var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* theme toggle */
   var themeBtn = $('#themeBtn');
@@ -11,53 +12,134 @@
     var next = cur === 'dark' ? 'light' : 'dark';
     root.setAttribute('data-theme', next);
     try { localStorage.setItem('theme', next); } catch (e) {}
-    drawScope();
   });
 
   /* clock, Dhaka time */
   var clock = $('#clock');
   function tick() {
     if (!clock) return;
-    try {
-      clock.textContent = new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Dhaka', hour12: false });
-    } catch (e) { clock.textContent = '--:--:--'; }
+    try { clock.textContent = new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Dhaka', hour12: false }); }
+    catch (e) { clock.textContent = '--:--:--'; }
   }
   tick(); setInterval(tick, 1000);
 
-  /* oscilloscope: two traces at the ratio of the two bands, not to scale */
-  var canvas = $('#scope');
+  /* research map: five pixel scenes drawn on a 192 x 96 canvas */
+  var canvas = $('#map');
   var ctx = canvas ? canvas.getContext('2d') : null;
-  var W = 192, H = 96, phase = 0;
-  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function cssVar(n) { return getComputedStyle(root).getPropertyValue(n).trim(); }
-  function drawScope() {
-    if (!ctx) return;
-    ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = '#04080c'; ctx.fillRect(0, 0, W, H);
-    ctx.fillStyle = 'rgba(130,160,190,0.16)';
-    for (var gx = 0; gx <= W; gx += 16) ctx.fillRect(gx, 0, 1, H);
-    for (var gy = 0; gy <= H; gy += 16) ctx.fillRect(0, gy, W, 1);
-    ctx.fillStyle = 'rgba(130,160,190,0.32)';
-    ctx.fillRect(0, H / 2, W, 1); ctx.fillRect(W / 2, 0, 1, H);
-    var c1 = cssVar('--accent') || '#4fe0f0', c2 = cssVar('--amber') || '#ffb648';
-    var ratio = 100 / 24;
-    for (var x = 0; x < W; x++) {
-      var t = x / W * Math.PI * 2 * 1.5;
-      var y1 = Math.round(H * 0.3 + Math.sin(t + phase) * 14);
-      var y2 = Math.round(H * 0.72 + Math.sin(t * ratio + phase * 1.6) * 10);
-      ctx.fillStyle = c1; ctx.fillRect(x, y1, 1, 2);
-      ctx.fillStyle = c2; ctx.fillRect(x, y2, 1, 2);
-    }
-  }
-  if (canvas) {
+  if (ctx) {
+    var W = 192, H = 96, scene = 0, t = 0.8, picked = false, hover = false;
+    var C = { acc: '#4fe0f0', amb: '#ffb648', fg: '#d8e3ee', mut: '#6f8399', dim: 'rgba(130,160,190,0.4)',
+              grid: 'rgba(130,160,190,0.11)', block: '#1b2a3b', amber2: '#2a2110' };
+    var CAPS = [
+      'Antennas and metasurfaces: an array of small elements reflects and steers a beam around a blocked path.',
+      'Wireless channels: a signal reaches the user by line of sight and by reflections, and the channel model tracks every path.',
+      'Free-space optics: a laser beam crosses open air, where turbulence and fog bend and weaken it.',
+      'RFIC: the antenna signal passes a low-noise amplifier, then a mixer driven by an oscillator.',
+      'Analog IC: an amplifier with feedback turns a small input into a larger, controlled output.'
+    ];
+    var R = function (x, y, w, h, c) { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), w, h); };
+    var L = function (x0, y0, x1, y1, c) {
+      var dx = x1 - x0, dy = y1 - y0, n = Math.max(Math.abs(dx), Math.abs(dy)) || 1;
+      for (var i = 0; i <= n; i++) R(x0 + dx * i / n, y0 + dy * i / n, 1, 1, c);
+    };
+    var box = function (x, y, w, h, c) { R(x, y, w, 1, c); R(x, y + h - 1, w, 1, c); R(x, y, 1, h, c); R(x + w - 1, y, 1, h, c); };
+    var flow = function (pts, n, speed, c, size) {
+      var seg = [], tot = 0, i, k;
+      for (i = 0; i < pts.length - 1; i++) {
+        var d = Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]); seg.push(d); tot += d;
+      }
+      for (k = 0; k < n; k++) {
+        var s = (((k / n) + t * speed) % 1) * tot, j = 0;
+        while (j < seg.length - 1 && s > seg[j]) { s -= seg[j]; j++; }
+        var f = seg[j] ? s / seg[j] : 0;
+        R(pts[j][0] + (pts[j + 1][0] - pts[j][0]) * f - 1, pts[j][1] + (pts[j + 1][1] - pts[j][1]) * f - 1, size || 2, size || 2, c);
+      }
+    };
+    var scenes = [
+      function () { /* antennas and metasurfaces */
+        L(18, 22, 18, 50, C.fg); L(18, 22, 12, 14, C.fg); L(18, 22, 24, 14, C.fg); R(14, 50, 9, 2, C.fg);
+        R(100, 14, 16, 34, C.block); box(100, 14, 16, 34, C.mut);
+        flow([[24, 24], [98, 28]], 6, 0.2, C.dim, 2);
+        for (var i = 0; i < 8; i++) R(56 + i * 10, 70, 7, 5, Math.sin(t * 3 + i * 0.8) > 0 ? C.acc : C.mut);
+        R(54, 77, 84, 1, C.mut);
+        flow([[24, 24], [96, 68]], 8, 0.25, C.amb, 2);
+        flow([[96, 68], [164, 32]], 8, 0.25, C.acc, 2);
+        box(160, 26, 10, 16, C.fg); R(162, 28, 6, 9, C.acc);
+      },
+      function () { /* wireless channels */
+        R(66, 34, 16, 44, C.block); box(66, 34, 16, 44, C.mut);
+        R(114, 46, 18, 34, C.block); box(114, 46, 18, 34, C.mut);
+        L(20, 52, 20, 28, C.fg); L(20, 28, 14, 22, C.fg); L(20, 28, 26, 22, C.fg); R(16, 52, 9, 2, C.fg);
+        box(160, 28, 10, 14, C.fg); R(162, 30, 6, 8, C.acc);
+        box(160, 64, 10, 14, C.fg); R(162, 66, 6, 8, C.amb);
+        box(90, 6, 12, 8, C.fg); R(93, 8, 6, 4, C.acc);
+        flow([[24, 50], [74, 32], [164, 34]], 10, 0.22, C.acc, 2);
+        flow([[24, 52], [123, 44], [164, 70]], 10, 0.2, C.amb, 2);
+        flow([[24, 48], [96, 14], [164, 30]], 10, 0.25, C.fg, 2);
+        if (Math.sin(t * 4) > 0) { R(73, 31, 3, 3, C.acc); R(122, 43, 3, 3, C.amb); }
+      },
+      function () { /* free-space optics */
+        box(12, 36, 14, 24, C.fg); R(14, 40, 10, 16, C.block); R(26, 44, 3, 8, C.acc);
+        box(166, 36, 14, 24, C.fg); R(168, 40, 10, 16, C.block); R(163, 44, 3, 8, C.acc);
+        var x, k;
+        for (x = 30; x < 163; x++) {
+          var amp = 1 + 3 * Math.sin(Math.PI * (x - 30) / 133);
+          R(x, 48 + Math.sin(x * 0.16 + t * 4) * amp, 1, 2, C.amb);
+        }
+        for (k = 0; k < 16; k++) R(32 + ((k * 53 + t * 9) % 130), 26 + ((k * 29) % 44) + Math.sin(t + k) * 2, 2, 2, C.mut);
+        flow([[30, 49], [162, 49]], 5, 0.8, C.fg, 2);
+      },
+      function () { /* RFIC */
+        box(60, 14, 76, 68, C.fg);
+        for (var p = 0; p < 7; p++) { R(66 + p * 10, 11, 4, 3, C.amb); R(66 + p * 10, 82, 4, 3, C.amb); }
+        L(28, 26, 28, 52, C.fg); L(28, 26, 22, 18, C.fg); L(28, 26, 34, 18, C.fg);
+        L(28, 50, 70, 50, C.mut); L(86, 50, 97, 50, C.mut); L(111, 50, 170, 50, C.mut);
+        for (var i = 0; i < 16; i++) { var h = Math.round(12 * (1 - i / 16)); R(70 + i, 50 - h, 1, 2 * h + 1, C.acc); }
+        for (var a = 0; a < 360; a += 12) R(104 + 7 * Math.cos(a * Math.PI / 180), 50 + 7 * Math.sin(a * Math.PI / 180), 1, 1, C.fg);
+        L(100, 46, 108, 54, C.fg); L(108, 46, 100, 54, C.fg);
+        R(92, 64, 24, 10, C.amber2); box(92, 64, 24, 10, C.amb);
+        for (var x = 94; x < 114; x++) R(x, 69 + Math.sin(x * 0.8 - t * 6) * 2, 1, 1, C.amb);
+        L(104, 64, 104, 57, C.mut);
+        flow([[28, 50], [70, 50], [86, 50], [97, 50], [111, 50], [168, 50]], 10, 0.2, C.acc, 2);
+        flow([[104, 64], [104, 57]], 3, 0.5, C.amb, 2);
+      },
+      function () { /* analog IC */
+        var x;
+        for (x = 8; x < 64; x++) R(x, 60 + Math.sin(x * 0.25 - t * 3) * 5, 1, 2, C.acc);
+        L(64, 61, 80, 61, C.mut);
+        L(80, 28, 80, 68, C.acc); L(80, 28, 112, 48, C.acc); L(80, 68, 112, 48, C.acc);
+        R(83, 36, 4, 1, C.fg); R(83, 61, 4, 1, C.fg); R(84, 60, 1, 3, C.fg);
+        L(112, 48, 122, 48, C.mut); L(122, 48, 122, 20, C.mut); L(122, 20, 72, 20, C.mut); L(72, 20, 72, 36, C.mut); L(72, 36, 80, 36, C.mut);
+        R(90, 17, 14, 6, C.amber2); box(90, 17, 14, 6, C.amb);
+        for (x = 124; x < 186; x++) R(x, 48 + Math.sin(x * 0.25 - t * 3 - 0.6) * 14, 1, 2, C.amb);
+        flow([[112, 48], [122, 48], [122, 20], [72, 20], [72, 36], [80, 36]], 8, 0.2, C.fg, 2);
+      }
+    ];
+    var draw = function () {
+      ctx.fillStyle = '#04080c'; ctx.fillRect(0, 0, W, H);
+      for (var gx = 0; gx <= W; gx += 16) R(gx, 0, 1, H, C.grid);
+      for (var gy = 0; gy <= H; gy += 16) R(0, gy, W, 1, C.grid);
+      scenes[scene]();
+    };
+    var cap = $('#mapCap'), tabs = $$('.tab-btn');
+    var setScene = function (i, byUser) {
+      scene = i; if (byUser) picked = true;
+      tabs.forEach(function (b) { b.setAttribute('aria-pressed', String(parseInt(b.getAttribute('data-scene'), 10) === i)); });
+      if (cap) cap.textContent = CAPS[i];
+      draw();
+    };
     canvas.width = W; canvas.height = H;
-    drawScope();
+    tabs.forEach(function (b) { b.addEventListener('click', function () { setScene(parseInt(b.getAttribute('data-scene'), 10), true); }); });
+    canvas.addEventListener('pointerenter', function () { hover = true; });
+    canvas.addEventListener('pointerleave', function () { hover = false; });
+    setScene(0, false);
     if (!reduce) {
       var last = 0;
       (function loop(ts) {
-        if (ts - last > 60) { phase += 0.12; drawScope(); last = ts; }
+        if (ts - last > 50) { t += 0.05; draw(); last = ts; }
         requestAnimationFrame(loop);
       })(0);
+      setInterval(function () { if (!picked && !hover && !document.hidden) setScene((scene + 1) % scenes.length, false); }, 6000);
     }
   }
 
@@ -66,7 +148,7 @@
   function bench() {
     if (!f || !d) return;
     var fg = parseFloat(f.value), dm = parseFloat(d.value);
-    var lam = 299.792458 / fg;                         /* mm */
+    var lam = 299.792458 / fg;
     var fspl = 20 * Math.log10(4 * Math.PI * dm / (lam / 1000));
     $('#freqOut').textContent = fg.toFixed(fg % 1 ? 1 : 0) + ' GHz';
     $('#distOut').textContent = dm + ' m';
@@ -90,7 +172,7 @@
       var term = q ? q.value.trim().toLowerCase() : '', n = 0;
       recs.forEach(function (r) {
         var ok = (status === 'all' || r.getAttribute('data-status') === status) &&
-                 (!term || r.getAttribute('data-text').indexOf(term) !== -1);
+                 (!term || (r.getAttribute('data-text') || '').indexOf(term) !== -1);
         r.hidden = !ok; if (ok) n++;
       });
       if (count) count.textContent = n + ' of ' + recs.length + ' records';
@@ -122,6 +204,18 @@
       };
       try { navigator.clipboard.writeText(text).then(done, fallback); } catch (e) { fallback(); }
     });
+  });
+
+  /* contact form: opens the visitor's email app with the message filled in */
+  var form = $('#composeForm');
+  if (form) form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var to = form.getAttribute('data-to');
+    var name = $('#cName').value.trim(), reply = $('#cReply').value.trim();
+    var topic = $('#cTopic').value, msg = $('#cMsg').value.trim();
+    var subject = '[Portfolio] ' + topic + (name ? ' from ' + name : '');
+    var body = msg + '\n\n' + (name || '') + (reply ? ' (' + reply + ')' : '');
+    window.location.href = 'mailto:' + to + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
   });
 
   var pr = $('#printBtn');

@@ -31,6 +31,11 @@ def warn(msg):
 with open(os.path.join(ROOT, "content", "site.json"), encoding="utf-8") as fh:
     D = json.load(fh)
 
+_rp = os.path.join(ROOT, "content", "research.json")
+if os.path.exists(_rp):
+    with open(_rp, encoding="utf-8") as _fh:
+        D["research_areas"] = json.load(_fh)["research_areas"]
+SHOW = D.get("show", {})
 SITE, PROFILE, CONTACT = D["site"], D["profile"], D["contact"]
 PUBS, PROJS, AREAS, CV = D["publications"], D["projects"], D["research_areas"], D["cv"]
 BY_ID = {p["id"]: ("publications.html", p) for p in PUBS}
@@ -141,6 +146,12 @@ ICONS = {
     "chip": ["..#.#.#.", ".#######", "##.....#", ".#.....#", "##.....#", ".#######", "..#.#.#.", "........"],
     "wave": ["........", "..#...#.", ".#.#.#.#", "#...#...", "........", "........", "........", "........"],
     "ris": ["##.##.##", "##.##.##", "........", "##.##.##", "##.##.##", "........", "##.##.##", "##.##.##"],
+    "net": ["##....##", "##....##", "..#..#..", "...##...", "...##...", "..#..#..", "##....##", "##....##"],
+    "laser": ["........", "##....##", "##....##", "########", "##....##", "##....##", "........", "........"],
+    "antenna": ["...##...", "..#..#..", ".#.##.#.", "...##...", "...##...", "..####..", ".######.", "........"],
+    "mail": ["########", "##....##", "#.#..#.#", "#..##..#", "#......#", "#......#", "########", "........"],
+    "link": ["...#....", "....#...", ".#######", "....#...", "...#....", "........", "........", "........"],
+    "doc": ["#####...", "#...##..", "#...#.#.", "#...####", "#.....#.", "#.###.#.", "#.....#.", "#######."],
 }
 
 
@@ -436,14 +447,15 @@ def page_home(posts):
         if photo:
             warn(f"profile.photo '{photo}' not found in images/")
         av = sprite()
-    contact_ok = ""
+    intro = f'<p class="lede">{esc(PROFILE["intro"])}</p>' if PROFILE.get("intro") else ""
+    status = (f'<p class="statusline"><span class="led ok"></span>{esc(PROFILE["status"])}</p>'
+              if PROFILE.get("status") else "")
     hero = f"""<div class="hero-body">
   <div class="avatar">{av}</div>
   <div>
     <p class="eyebrow">{esc(PROFILE['role'])}</p>
     <h1>{esc(SITE['name'])}</h1>
-    <p class="lede">{esc(PROFILE['intro'])}</p>
-    <p class="statusline"><span class="led ok"></span>{esc(PROFILE['status'])}</p>
+    {intro}{status}
     <div class="row">
       <a class="btn primary" href="publications.html">Papers</a>
       <a class="btn" href="research.html">Research</a>
@@ -451,34 +463,47 @@ def page_home(posts):
     </div>
   </div>
 </div>"""
-    scope = """<div class="scope-wrap"><canvas id="scope" aria-label="Two sine traces at the ratio of 24 GHz to 100 GHz, not to scale" role="img"></canvas></div>
-<div class="scope-legend"><span class="c1">CH1 24 GHz</span><span class="c2">CH2 100 GHz</span><span>Not to scale</span></div>"""
-    tiles = '<div class="tiles">' + "".join(
-        readout({**h, "value": auto_value(h["value"])}) for h in D["headline"]) + "</div>"
+    tabs = "".join(
+        f'<button class="tab-btn" type="button" data-scene="{i}" aria-pressed="{"true" if i == 0 else "false"}">{n}</button>'
+        for i, n in enumerate(["Antennas", "Channels", "FSO", "RFIC", "Analog"]))
+    mapbody = f"""<div class="map-wrap"><canvas id="map" role="img" aria-label="Animated pixel scenes for five research areas: antennas, channels, free-space optics, RFIC and analog IC"></canvas></div>
+<div class="map-tabs" role="group" aria-label="Research scenes">{tabs}</div>
+<p class="map-cap" id="mapCap"></p>"""
+    tiles = ""
+    if D.get("headline"):
+        tiles = '<div class="tiles">' + "".join(
+            readout({**h, "value": auto_value(h["value"])}) for h in D["headline"]) + "</div>"
     areas = ""
     for a in AREAS:
-        areas += f"""<section class="panel px"><div class="panel-head"><span class="led info"></span><h2>{esc(a['id'])}</h2></div>
+        stage = f'<span class="ph-meta">{esc(a["stage"])}</span>' if a.get("stage") else ""
+        areas += f"""<section class="panel px"><div class="panel-head"><span class="led info"></span><h2>{esc(a['id'])}</h2>{stage}</div>
 <div class="panel-body"><div class="area-head">{icon(a['icon'])}<h3>{esc(a['title'])}</h3></div>
 <p>{esc(a['summary'])}</p>
 <div class="readouts">{''.join(readout(r) for r in a['readouts'][:2])}</div>
 <ul class="links"><li><a href="research.html#{a['id']}">Open research bench</a></li></ul></div></section>"""
-    news = '<ul class="log">' + "".join(
-        f"<li><time>{esc(n['date'])}</time><span>{esc(n['text'])}</span></li>" for n in D["news"]) + "</ul>"
-    latest = pub_record(PUBS[0]) if PUBS else ""
+    bottom = []
+    if SHOW.get("news", True) and D.get("news"):
+        news = '<ul class="log">' + "".join(
+            f"<li><time>{esc(n['date'])}</time><span>{esc(n['text'])}</span></li>" for n in D["news"]) + "</ul>"
+        bottom.append(panel("Event log", news, led="wip"))
+    if SHOW.get("latest_paper", True) and PUBS:
+        latest = pub_record(PUBS[0]).replace('class="rec"', 'class="rec" style="padding:0;border:0;grid-template-columns:60px minmax(0,1fr)"').replace('<div class="rec-status">', '<div class="rec-status" style="grid-column:2;justify-self:start">')
+        bottom.append(panel("Latest record", latest, meta='<a href="publications.html">all papers</a>', led="ok"))
+    bottom_html = ""
+    if bottom:
+        bottom_html = sec_title("Log") + f'<div class="grid {"g-2" if len(bottom) == 2 else ""}">' + "".join(bottom) + "</div>"
+    bench = ""
+    if SHOW.get("research_bench", True):
+        bench = sec_title("Research bench", f"{len(AREAS)} areas") + f'<div class="grid g-areas">{areas}</div>'
     body = f"""<div class="page-pad stack">
   <div class="grid g-hero">
     {panel("SYS // Profile", hero, meta=esc(PROFILE['location']), led="ok")}
-    {panel("Scope", scope, meta="2 ch", led="info")}
+    {panel("Research map", mapbody, meta=f"{len(AREAS)} areas", led="info")}
   </div>
   {tiles}
 </div>
-{sec_title("Research bench", "three active areas")}
-<div class="grid g-3">{areas}</div>
-{sec_title("Log")}
-<div class="grid g-2">
-  {panel("Event log", news, led="wip")}
-  {panel("Latest record", latest.replace('class="rec"', 'class="rec" style="padding:0;border:0;grid-template-columns:48px minmax(0,1fr)"').replace('<div class="rec-status">', '<div class="rec-status" style="grid-column:2;justify-self:start">'), meta='<a href="publications.html">all papers</a>', led="ok")}
-</div>"""
+{bench}
+{bottom_html}"""
     write("index.html", "home", SITE["title"], SITE["description"], body)
 
 
@@ -504,17 +529,18 @@ def page_research():
         if a.get("post"):
             rel += f'<li><a href="blog/{esc(a["post"])}.html">Background note</a></li>'
         rel_html = f'<ul class="links">{rel}</ul>' if rel else ""
-        blocks += f"""<section class="panel px" id="{a['id']}"><div class="panel-head"><span class="led info"></span><h2>{esc(a['id'])}</h2></div>
+        stage = f'<span class="ph-meta">{esc(a["stage"])}</span>' if a.get("stage") else ""
+        blocks += f"""<section class="panel px" id="{a['id']}"><div class="panel-head"><span class="led info"></span><h2>{esc(a['id'])}</h2>{stage}</div>
 <div class="panel-body"><div class="grid g-2" style="gap:24px;align-items:start">
 <div><div class="area-head">{icon(a['icon'])}<h3>{esc(a['title'])}</h3></div><p>{esc(a['summary'])}</p>{chips(a.get('keywords'))}{rel_html}</div>
 <div class="readouts">{''.join(readout(r) for r in a['readouts'])}</div></div></div></section>"""
     body = f"""<div class="page-pad"><h1 class="page-title">Research</h1>
-<p class="lede">Three areas that meet at the receiver front end: analog circuits, mmWave channels and reconfigurable surfaces.</p></div>
+<p class="lede">Five areas that meet at the receiver front end: antennas, channels, optical links, RF circuits and analog circuits.</p></div>
 {panel("Link bench", bench, meta="wavelength · path loss", led="info")}
 {sec_title("Areas")}
 <div class="stack">{blocks}</div>"""
     write("research.html", "research", "Research | " + SITE["name"],
-          "Research areas: analog IC design, RF and mmWave channels, and RIS-assisted systems.", body)
+          "Research areas: antennas and metasurfaces, wireless channels, free-space optics, RFIC and analog IC design.", body)
 
 
 def page_publications():
@@ -627,23 +653,59 @@ def page_writing(posts):
 
 def page_contact():
     c = CONTACT
-    rows = ""
-    email_todo = '<span class="todo">replace in content/site.json</span>' if "example.com" in c["email"] else ""
-    if "example.com" in c["email"]:
+    email = c["email"]
+    if "example.com" in email:
         warn("contact.email is still the placeholder")
-    rows += (f'<dt>Email</dt><dd><a id="mail" href="mailto:{esc(c["email"])}">{esc(c["email"])}</a>'
-             f'<span class="no-print"> <button class="btn small copy-btn" type="button" data-src="mail">Copy</button></span>{email_todo}</dd>')
+    todo = '<span class="todo">replace in content/site.json</span>' if "example.com" in email else ""
+    topics = c.get("topics") or ["PhD or research enquiry", "Collaboration", "Question about a paper", "Something else"]
+    opts = "".join(f"<option>{esc(t)}</option>" for t in topics)
+    tx = f"""<div class="txbox" aria-hidden="true"><span class="ring"></span><span class="ring r2"></span><span class="ring r3"></span><div class="txicon">{icon("antenna")}</div></div>"""
+    openbody = f"""<div class="open-grid">
+  <div>
+    <p class="eyebrow">Open channel</p>
+    <a class="mailbig" id="mail" href="mailto:{esc(email)}">{esc(email)}</a>{todo}
+    <p class="statusline"><span class="led ok"></span>Reading messages from Dhaka, UTC+6</p>
+    <div class="row no-print"><button class="btn small copy-btn" type="button" data-src="mail">Copy address</button></div>
+  </div>
+  {tx}
+</div>"""
+    form = f"""<form class="form" id="composeForm" data-to="{esc(email)}">
+  <label for="cTopic">Topic<select id="cTopic">{opts}</select></label>
+  <label for="cName">Your name<input id="cName" type="text" autocomplete="name"></label>
+  <label for="cReply">Your email<input id="cReply" type="email" autocomplete="email"></label>
+  <label for="cMsg">Message<textarea id="cMsg" rows="6" required></textarea></label>
+  <div class="row"><button class="btn primary" type="submit">Transmit</button></div>
+  <p class="fine">This opens your email app with the message filled in. Nothing is stored on this site.</p>
+</form>"""
+    tiles = ""
+    items = [("Email", email, f"mailto:{email}", "mail")]
     for key, label in (("scholar", "Google Scholar"), ("orcid", "ORCID"), ("github", "GitHub"), ("linkedin", "LinkedIn")):
         if c.get(key):
-            rows += f'<dt>{label}</dt><dd><a href="{esc(c[key])}">{esc(c[key])}</a></dd>'
+            items.append((label, c[key].replace("https://", "").rstrip("/"), c[key], "link"))
     if cv_file_ok():
-        rows += f'<dt>CV</dt><dd><a href="assets/files/{esc(c["cv_file"])}">Download PDF</a></dd>'
-    rows += f'<dt>Affiliation</dt><dd>{esc(PROFILE["affiliation"])}, {esc(PROFILE["location"])}</dd>'
-    rows += f'<dt>Supervisor</dt><dd>{esc(PROFILE["supervisor"])}</dd>'
+        items.append(("CV", "Download PDF", f"assets/files/{c['cv_file']}", "doc"))
+    for lab, val, href, ic in items:
+        tiles += f'<a class="tile" href="{esc(href)}"><span class="ti">{icon(ic)}</span><span><b>{esc(lab)}</b><span>{esc(val)}</span></span></a>'
+    channels = f'<div class="tiles-c">{tiles}</div>'
+    where = f"""<dl class="contact">
+<dt>Affiliation</dt><dd>{esc(PROFILE['affiliation'])}</dd>
+<dt>Location</dt><dd>{esc(PROFILE['location'])}</dd>
+<dt>Supervisor</dt><dd>{esc(PROFILE['supervisor'])}</dd></dl>"""
+    discuss = chips([a["title"] for a in AREAS])
     body = f"""<div class="page-pad"><h1 class="page-title">Contact</h1>
-<p class="lede">For research questions, collaboration and PhD enquiries, email is best.</p></div>
-{panel("Channels", f'<dl class="contact">{rows}</dl>', led="ok")}"""
-    write("contact.html", "contact", "Contact | " + SITE["name"], "Email, CV and profile links.", body)
+<p class="lede">For research questions, collaboration and PhD enquiries.</p></div>
+<div class="stack">
+{panel("Channel", openbody, meta="status: open", led="ok")}
+<div class="grid g-2">
+  {panel("Compose", form, meta="email", led="info")}
+  <div class="stack">
+    {panel("Other channels", channels, led="wip")}
+    {panel("Happy to discuss", discuss, led="ok")}
+    {panel("Where", where, led="info")}
+  </div>
+</div>
+</div>"""
+    write("contact.html", "contact", "Contact | " + SITE["name"], "Email, profile links and a message form.", body)
 
 
 def page_404():

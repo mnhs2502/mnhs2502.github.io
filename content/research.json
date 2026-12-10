@@ -1,0 +1,80 @@
+{
+  "research_areas": [
+    {
+      "id": "antenna",
+      "icon": "ris",
+      "title": "Antennas and metasurfaces",
+      "stage": "Active",
+      "summary": "Reconfigurable intelligent surfaces and metasurface antennas: arrays of small elements that shape and steer a reflected beam. My work so far analyses RIS-assisted links at 24 GHz.",
+      "readouts": [
+        {"label": "Target band", "value": "24", "unit": "GHz"},
+        {"label": "Typical element pitch", "value": "6.2", "unit": "mm (λ/2)"},
+        {"label": "Path loss model", "value": "Tang et al. 2021"},
+        {"label": "Level", "value": "Link analysis"}
+      ],
+      "keywords": ["RIS", "Metasurfaces", "Beam steering", "Path loss", "mmWave"],
+      "links": ["pub-icece", "proj-lna-ris"]
+    },
+    {
+      "id": "channel",
+      "icon": "net",
+      "title": "Wireless channels and networks",
+      "stage": "Active",
+      "summary": "How MIMO channels behave at 24 GHz and 100 GHz in urban microcells, modelled with NYUSIM and analysed in MATLAB, including a SISO versus MIMO spectral efficiency comparison.",
+      "readouts": [
+        {"label": "Bands", "value": "24 / 100", "unit": "GHz"},
+        {"label": "Wavelength", "value": "12.5 / 3.0", "unit": "mm"},
+        {"label": "FSPL at 1 m", "value": "60.0 / 72.4", "unit": "dB"},
+        {"label": "Environment", "value": "UMi"}
+      ],
+      "keywords": ["NYUSIM", "MIMO", "Spectral efficiency", "Urban microcell", "Multipath"],
+      "links": ["pub-marscon"]
+    },
+    {
+      "id": "fso",
+      "icon": "laser",
+      "title": "Free-space optical communication",
+      "stage": "Exploring",
+      "summary": "Optical links through open air, where turbulence, fog and pointing error limit range. A natural companion to mmWave for high-capacity point-to-point links.",
+      "readouts": [
+        {"label": "Common wavelengths", "value": "850 / 1550", "unit": "nm"},
+        {"label": "Carrier at 1550 nm", "value": "193", "unit": "THz"},
+        {"label": "Main impairments", "value": "Turbulence, fog"},
+        {"label": "Typical use", "value": "Point-to-point"}
+      ],
+      "keywords": ["Atmospheric turbulence", "Fog attenuation", "Pointing error", "Link budget"],
+      "links": []
+    },
+    {
+      "id": "rfic",
+      "icon": "antenna",
+      "title": "RFIC design",
+      "stage": "Growing",
+      "summary": "Integrated RF front-end blocks on silicon: low-noise amplifiers, mixers and oscillators. My LNA design in ADS with Momentum EM co-simulation is the starting point.",
+      "readouts": [
+        {"label": "Band", "value": "24", "unit": "GHz"},
+        {"label": "Tools", "value": "ADS + Momentum"},
+        {"label": "Blocks", "value": "LNA, mixer, VCO"},
+        {"label": "Key metrics", "value": "Noise figure, gain"}
+      ],
+      "keywords": ["LNA", "Mixer", "VCO", "Noise figure", "EM co-simulation"],
+      "links": ["pub-icece", "proj-lna-ris"]
+    },
+    {
+      "id": "analog",
+      "icon": "chip",
+      "title": "Analog IC design",
+      "stage": "Active",
+      "summary": "CMOS regulators, amplifiers and bias circuits in a 45 nm process. I work from hand calculation to schematic to simulation, and I am learning the layout and tapeout flow through the SICIP programme.",
+      "readouts": [
+        {"label": "Process", "value": "GPDK045"},
+        {"label": "Supply", "value": "1.8", "unit": "V"},
+        {"label": "Load range", "value": "0.1–5", "unit": "mA"},
+        {"label": "Dropout limit", "value": "≤300", "unit": "mV"}
+      ],
+      "keywords": ["LDO regulators", "Load regulation", "Differential amplifiers", "gm/ID", "Process corners"],
+      "links": ["proj-ldo", "proj-sicip"],
+      "post": "load-regulation-pmos-ldo"
+    }
+  ]
+}
