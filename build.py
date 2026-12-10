@@ -1,0 +1,619 @@
+#!/usr/bin/env python3
+"""Build the portfolio site.
+
+Reads content/site.json and content/posts/*.md, copies static/, images/ and files/,
+and writes the finished website into docs/. Needs Python 3.8 or newer, nothing else.
+
+    python3 build.py
+"""
+import datetime
+import html
+import json
+import os
+import re
+import shutil
+import sys
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(ROOT, "docs")
+WARN = []
+
+
+def esc(s):
+    return html.escape(str(s), quote=True)
+
+
+def warn(msg):
+    WARN.append(msg)
+
+
+# ---------------------------------------------------------------- data
+with open(os.path.join(ROOT, "content", "site.json"), encoding="utf-8") as fh:
+    D = json.load(fh)
+
+SITE, PROFILE, CONTACT = D["site"], D["profile"], D["contact"]
+PUBS, PROJS, AREAS, CV = D["publications"], D["projects"], D["research_areas"], D["cv"]
+BY_ID = {p["id"]: ("publications.html", p) for p in PUBS}
+BY_ID.update({p["id"]: ("projects.html", p) for p in PROJS})
+
+STATUS = {
+    "accepted": ("ok", "Accepted"),
+    "published": ("info", "Published"),
+    "in_prep": ("wip", "In preparation"),
+    "submitted": ("wip", "Submitted"),
+    "active": ("wip", "In progress"),
+    "complete": ("ok", "Complete"),
+}
+
+# ---------------------------------------------------------------- pixel art
+SPRITE = [
+    "................",
+    "...p.p.p.p.p....",
+    "..oooooooooooo..",
+    "..o#a########o..",
+    "ppo##########opp",
+    "..o##########o..",
+    "ppo##ee##ee##opp",
+    "..o##ee##ee##o..",
+    "ppo##########opp",
+    "..o##########o..",
+    "ppo###mmmm###opp",
+    "..o##########o..",
+    "ppo##########opp",
+    "..oooooooooooo..",
+    "...p.p.p.p.p....",
+    "................",
+]
+SPRITE_FILL = {"p": "var(--amber)", "o": "var(--accent)", "#": "var(--panel)",
+               "e": "var(--fg)", "m": "var(--amber)", "a": "var(--amber)"}
+SPRITE_STATIC = {"p": "#ffb648", "o": "#4fe0f0", "#": "#13202f",
+                 "e": "#d8e3ee", "m": "#ffb648", "a": "#ffb648"}
+
+ICONS = {
+    "chip": ["..#.#.#.", ".#######", "##.....#", ".#.....#", "##.....#", ".#######", "..#.#.#.", "........"],
+    "wave": ["........", "..#...#.", ".#.#.#.#", "#...#...", "........", "........", "........", "........"],
+    "ris": ["##.##.##", "##.##.##", "........", "##.##.##", "##.##.##", "........", "##.##.##", "##.##.##"],
+}
+
+
+def pixels(rows, colors, size=None, label=None):
+    rects = []
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch in colors:
+                rects.append(f'<rect x="{x}" y="{y}" width="1" height="1" fill="{colors[ch]}"/>')
+    w, h = len(rows[0]), len(rows)
+    aria = f'role="img" aria-label="{esc(label)}"' if label else 'aria-hidden="true"'
+    return (f'<svg viewBox="0 0 {w} {h}" shape-rendering="crispEdges" {aria}>'
+            + "".join(rects) + "</svg>")
+
+
+def icon(name):
+    rows = ICONS.get(name, ICONS["chip"])
+    return pixels(rows, {"#": "currentColor"})
+
+
+def sprite():
+    return pixels(SPRITE, SPRITE_FILL, label="Pixel-art microchip mascot")
+
+
+LDO_SVG = """<svg viewBox="0 0 420 215" role="img" aria-label="Block diagram of a low-dropout regulator: error amplifier, PMOS pass device, resistor divider and load">
+<text class="d-strong" x="30" y="20">VIN 1.8 V</text>
+<line class="d-line" x1="30" y1="30" x2="390" y2="30"/>
+<line class="d-line" x1="280" y1="30" x2="280" y2="50"/>
+<rect class="d-box d-fill" x="240" y="50" width="80" height="40"/>
+<text class="d-strong" x="280" y="67" text-anchor="middle">PMOS</text>
+<text class="d-text" x="280" y="81" text-anchor="middle">pass device</text>
+<line class="d-line" x1="280" y1="90" x2="280" y2="120"/>
+<line class="d-line" x1="150" y1="120" x2="390" y2="120"/>
+<rect class="d-node" x="277" y="117" width="6" height="6"/>
+<text class="d-strong" x="292" y="112">VOUT 1.2 V</text>
+<line class="d-line" x1="360" y1="120" x2="360" y2="142"/>
+<rect class="d-box d-fill" x="328" y="142" width="64" height="34"/>
+<text class="d-strong" x="360" y="157" text-anchor="middle">LOAD</text>
+<text class="d-text" x="360" y="169" text-anchor="middle">0.1–5 mA</text>
+<line class="d-line" x1="360" y1="176" x2="360" y2="204"/>
+<line class="d-line" x1="346" y1="204" x2="374" y2="204"/>
+<rect class="d-node" x="147" y="117" width="6" height="6"/>
+<line class="d-line" x1="150" y1="120" x2="150" y2="130"/>
+<rect class="d-box d-fill" x="142" y="130" width="16" height="28"/>
+<line class="d-line" x1="150" y1="158" x2="150" y2="170"/>
+<rect class="d-box d-fill" x="142" y="170" width="16" height="28"/>
+<text class="d-text" x="166" y="148">R1</text>
+<text class="d-text" x="166" y="188">R2</text>
+<line class="d-line" x1="150" y1="198" x2="150" y2="206"/>
+<line class="d-line" x1="136" y1="206" x2="164" y2="206"/>
+<rect class="d-node" x="147" y="161" width="6" height="6"/>
+<polyline class="d-line" points="150,164 30,164 30,108 52,108"/>
+<text class="d-amber" x="40" y="180">VFB 0.6 V</text>
+<polygon class="d-box d-fill" points="52,58 52,122 118,90"/>
+<text class="d-text" x="58" y="76">−</text>
+<text class="d-text" x="58" y="112">+</text>
+<text class="d-text" x="70" y="94">EA</text>
+<line class="d-line" x1="14" y1="72" x2="52" y2="72"/>
+<text class="d-amber" x="10" y="62">VREF 0.6 V</text>
+<polyline class="d-line" points="118,90 200,90 200,70 240,70"/>
+</svg>"""
+
+# ---------------------------------------------------------------- markdown
+def md_inline(t):
+    t = re.sub(r"`([^`]+)`", lambda m: "<code>" + esc(m.group(1)) + "</code>", t)
+    t = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", t)
+    t = re.sub(r"(?<![*\w])\*([^*\n]+)\*(?!\w)", r"<em>\1</em>", t)
+    t = re.sub(r"!\[([^\]]*)\]\(([^)]+)\)",
+               lambda m: f'<img src="{{ROOT}}assets/images/{esc(m.group(2))}" alt="{esc(m.group(1))}" loading="lazy">', t)
+    t = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", r'<a href="\2">\1</a>', t)
+    return t
+
+
+def markdown(src):
+    lines, out, i = src.split("\n"), [], 0
+    para, items = [], []
+
+    def flush_para():
+        nonlocal para
+        if para:
+            out.append("<p>" + md_inline(" ".join(para)) + "</p>")
+            para = []
+
+    def flush_list():
+        nonlocal items
+        if items:
+            out.append("<ul>" + "".join(f"<li>{md_inline(x)}</li>" for x in items) + "</ul>")
+            items = []
+
+    while i < len(lines):
+        ln = lines[i]
+        if ln.startswith("```"):
+            flush_para(); flush_list()
+            i += 1; buf = []
+            while i < len(lines) and not lines[i].startswith("```"):
+                buf.append(lines[i]); i += 1
+            out.append("<pre><code>" + esc("\n".join(buf)) + "</code></pre>")
+        elif ln.startswith("## "):
+            flush_para(); flush_list(); out.append("<h2>" + md_inline(ln[3:]) + "</h2>")
+        elif ln.startswith("> "):
+            flush_para(); flush_list()
+            buf = [ln[2:]]
+            while i + 1 < len(lines) and lines[i + 1].startswith("> "):
+                i += 1; buf.append(lines[i][2:])
+            out.append("<blockquote><p>" + md_inline(" ".join(buf)) + "</p></blockquote>")
+        elif re.match(r"^[-*] ", ln):
+            flush_para(); items.append(ln[2:])
+        elif ln.strip() == "":
+            flush_para(); flush_list()
+        else:
+            flush_list(); para.append(ln.strip())
+        i += 1
+    flush_para(); flush_list()
+    return "\n".join(out)
+
+
+def load_posts():
+    posts = []
+    pdir = os.path.join(ROOT, "content", "posts")
+    for fn in sorted(os.listdir(pdir)):
+        if not fn.endswith(".md"):
+            continue
+        raw = open(os.path.join(pdir, fn), encoding="utf-8").read()
+        meta, body = {}, raw
+        m = re.match(r"^---\n(.*?)\n---\n(.*)$", raw, re.S)
+        if m:
+            for line in m.group(1).split("\n"):
+                if ":" in line:
+                    k, v = line.split(":", 1)
+                    meta[k.strip()] = v.strip()
+            body = m.group(2)
+        meta["slug"] = fn[:-3]
+        meta["html"] = markdown(body.strip())
+        posts.append(meta)
+    posts.sort(key=lambda p: p.get("date", ""), reverse=True)
+    return posts
+
+
+# ---------------------------------------------------------------- layout
+NAV = [("home", "index.html", "Home"), ("research", "research.html", "Research"),
+       ("publications", "publications.html", "Papers"), ("projects", "projects.html", "Projects"),
+       ("cv", "cv.html", "CV"), ("writing", "blog/index.html", "Writing"),
+       ("contact", "contact.html", "Contact")]
+
+
+def head(title, desc, root):
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{esc(title)}</title>
+<meta name="description" content="{esc(desc)}">
+<meta property="og:title" content="{esc(title)}">
+<meta property="og:description" content="{esc(desc)}">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#070b11">
+<link rel="icon" href="{root}assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Pixelify+Sans:wght@400;500;600&family=VT323&display=swap">
+<link rel="stylesheet" href="{root}assets/style.css">
+<script>try{{var t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t)}}catch(e){{}}</script>
+</head>
+<body>
+"""
+
+
+def chrome_top(active, root):
+    links = "".join(
+        f'<a href="{root}{h}"' + (' aria-current="page"' if k == active else "") + f">{l}</a>"
+        for k, h, l in NAV)
+    return f"""<a class="skip" href="#main">Skip to content</a>
+<div class="strip"><div class="wrap strip-in">
+  <span class="led ok"></span><span>Online</span><span class="sep">|</span>
+  <span>Dhaka UTC+6 <b id="clock">--:--:--</b></span><span class="sep hide-sm">|</span>
+  <span class="hide-sm">{esc(PROFILE['affiliation'].split('(')[-1].rstrip(')') if '(' in PROFILE['affiliation'] else PROFILE['affiliation'])} · EEE</span>
+</div></div>
+<div class="bar"><div class="wrap bar-in">
+  <a class="mark" href="{root}index.html">{pixels(SPRITE, SPRITE_FILL)}<span>{esc(SITE['name']).upper()}</span></a>
+  <nav aria-label="Main">{links}</nav>
+  <button class="theme" id="themeBtn" type="button" aria-label="Switch colour theme">THEME</button>
+</div></div>
+<main id="main" class="wrap">
+"""
+
+
+def chrome_bottom(root):
+    stamp = datetime.date.today().isoformat()
+    return f"""</main>
+<footer class="wrap site-foot">
+  <span>© {datetime.date.today().year} {esc(SITE['name'])} · {esc(PROFILE['location'])}</span>
+  <span>Last built {stamp}</span>
+</footer>
+<script src="{root}assets/site.js"></script>
+</body>
+</html>
+"""
+
+
+def write(path, active, title, desc, body, root=""):
+    full = os.path.join(OUT, path)
+    os.makedirs(os.path.dirname(full), exist_ok=True)
+    doc = head(title, desc, root) + chrome_top(active, root) + body + chrome_bottom(root)
+    doc = doc.replace("{ROOT}", root)
+    with open(full, "w", encoding="utf-8") as fh:
+        fh.write(doc)
+
+
+def panel(title, body, meta="", led="", cls="", pid="", body_cls=""):
+    led_html = f'<span class="led {led}"></span>' if led else ""
+    idattr = f' id="{pid}"' if pid else ""
+    meta_html = f'<span class="ph-meta">{meta}</span>' if meta else ""
+    return (f'<section class="panel px {cls}"{idattr}><div class="panel-head">{led_html}'
+            f'<h2>{esc(title)}</h2>{meta_html}</div><div class="panel-body {body_cls}">{body}</div></section>')
+
+
+def readout(r, tile=False):
+    unit = f'<span class="ru">{esc(r["unit"])}</span>' if r.get("unit") else ""
+    return (f'<div class="readout"><div class="rl">{esc(r["label"])}</div>'
+            f'<div class="rv">{esc(r["value"])}{unit}</div></div>')
+
+
+def sec_title(text, small=""):
+    s = f"<small>{esc(small)}</small>" if small else ""
+    return f'<h2 class="sec-title">{esc(text)}{s}</h2>'
+
+
+def chips(items):
+    return '<ul class="chips">' + "".join(f"<li>{esc(i)}</li>" for i in items) + "</ul>" if items else ""
+
+
+def link_to(rid, root=""):
+    page, rec = BY_ID[rid]
+    return f'<a href="{root}{page}#{rid}">{esc(rec["code"])} {esc(rec["title"])}</a>'
+
+
+# ---------------------------------------------------------------- publications
+def bibtex(p):
+    lines = [f"@inproceedings{{{p.get('bibtex_key', p['id'])},"]
+    if p.get("authors"):
+        lines.append(f"  author = {{{p['authors']}}},")
+    else:
+        lines.append("  % author = {add authors},")
+    lines += [f"  title = {{{p['title']}}},", f"  booktitle = {{{p['venue']}}},", f"  year = {{{p['year']}}},"]
+    if p["status"] != "published":
+        lines.append(f"  note = {{{STATUS[p['status']][1]}}}")
+    else:
+        lines[-1] = lines[-1].rstrip(",")
+    lines.append("}")
+    return "\n".join(lines)
+
+
+def pub_record(p):
+    led, label = STATUS[p["status"]]
+    text = " ".join([p["title"], p["venue"], p["year"], p.get("summary", ""), p["type"], label]).lower()
+    abstract = (f'<details class="abs"><summary>Abstract</summary><p>{esc(p["abstract"])}</p></details>'
+                if p.get("abstract") else "")
+    acts = ""
+    for key, name in (("pdf", "PDF"), ("doi", "DOI"), ("code", "Code")):
+        url = p.get("links", {}).get(key, "")
+        if url:
+            acts += f'<a class="btn small" href="{esc(url)}">{name}</a>'
+    bid = f"bib-{p['id']}"
+    authors = f'<div class="rec-meta">{esc(p["authors"])}</div>' if p.get("authors") else \
+        '<div class="rec-meta"><span class="todo">add authors in content/site.json</span></div>'
+    return f"""<article class="rec" id="{p['id']}" data-status="{p['status']}" data-text="{esc(text)}">
+  <div class="rec-id">{esc(p['code'])}</div>
+  <div>
+    <h3 class="rec-title">{esc(p['title'])}</h3>
+    {authors}
+    <div class="rec-meta">{esc(p['venue'])} · {esc(p['year'])} · {esc(p['type'])}</div>
+    <p>{esc(p.get('summary', ''))}</p>
+    {abstract}
+    <div class="rec-actions">{acts}<button class="btn small bib-toggle" type="button" aria-controls="{bid}" aria-expanded="false">BibTeX</button></div>
+    <div class="bib" id="{bid}" hidden><pre id="{bid}-t">{esc(bibtex(p))}</pre><button class="btn small copy-btn" type="button" data-src="{bid}-t">Copy</button></div>
+  </div>
+  <div class="rec-status"><span class="led {led}"></span>{label}</div>
+</article>"""
+
+
+# ---------------------------------------------------------------- pages
+def auto_value(v):
+    return {"auto:publications": str(len(PUBS)), "auto:projects": str(len(PROJS))}.get(v, v)
+
+
+def page_home(posts):
+    photo = PROFILE.get("photo", "")
+    if photo and os.path.exists(os.path.join(ROOT, "images", photo)):
+        av = f'<img src="assets/images/{esc(photo)}" alt="{esc(PROFILE.get("photo_alt", ""))}">'
+    else:
+        if photo:
+            warn(f"profile.photo '{photo}' not found in images/")
+        av = sprite()
+    contact_ok = ""
+    hero = f"""<div class="hero-body">
+  <div class="avatar">{av}</div>
+  <div>
+    <p class="eyebrow">{esc(PROFILE['role'])}</p>
+    <h1>{esc(SITE['name'])}</h1>
+    <p class="lede">{esc(PROFILE['intro'])}</p>
+    <p class="statusline"><span class="led ok"></span>{esc(PROFILE['status'])}</p>
+    <div class="row">
+      <a class="btn primary" href="publications.html">Papers</a>
+      <a class="btn" href="research.html">Research</a>
+      <a class="btn" href="cv.html">CV</a>
+    </div>
+  </div>
+</div>"""
+    scope = """<div class="scope-wrap"><canvas id="scope" aria-label="Two sine traces at the ratio of 24 GHz to 100 GHz, not to scale" role="img"></canvas></div>
+<div class="scope-legend"><span class="c1">CH1 24 GHz</span><span class="c2">CH2 100 GHz</span><span>Not to scale</span></div>"""
+    tiles = '<div class="tiles">' + "".join(
+        readout({**h, "value": auto_value(h["value"])}) for h in D["headline"]) + "</div>"
+    areas = ""
+    for a in AREAS:
+        areas += f"""<section class="panel px"><div class="panel-head"><span class="led info"></span><h2>{esc(a['id'])}</h2></div>
+<div class="panel-body"><div class="area-head">{icon(a['icon'])}<h3>{esc(a['title'])}</h3></div>
+<p>{esc(a['summary'])}</p>
+<div class="readouts">{''.join(readout(r) for r in a['readouts'][:2])}</div>
+<ul class="links"><li><a href="research.html#{a['id']}">Open research bench</a></li></ul></div></section>"""
+    news = '<ul class="log">' + "".join(
+        f"<li><time>{esc(n['date'])}</time><span>{esc(n['text'])}</span></li>" for n in D["news"]) + "</ul>"
+    latest = pub_record(PUBS[0]) if PUBS else ""
+    body = f"""<div class="page-pad stack">
+  <div class="grid g-hero">
+    {panel("SYS // Profile", hero, meta=esc(PROFILE['location']), led="ok")}
+    {panel("Scope", scope, meta="2 ch", led="info")}
+  </div>
+  {tiles}
+</div>
+{sec_title("Research bench", "three active areas")}
+<div class="grid g-3">{areas}</div>
+{sec_title("Log")}
+<div class="grid g-2">
+  {panel("Event log", news, led="wip")}
+  {panel("Latest record", latest.replace('class="rec"', 'class="rec" style="padding:0;border:0;grid-template-columns:48px minmax(0,1fr)"').replace('<div class="rec-status">', '<div class="rec-status" style="grid-column:2;justify-self:start">'), meta='<a href="publications.html">all papers</a>', led="ok")}
+</div>"""
+    write("index.html", "home", SITE["title"], SITE["description"], body)
+
+
+def page_research():
+    bench = """<div class="bench">
+  <div>
+    <div class="ctl"><label for="freq">Frequency <b id="freqOut">24 GHz</b></label><input id="freq" type="range" min="1" max="140" step="0.5" value="24"></div>
+    <div class="ctl"><label for="dist">Distance <b id="distOut">1 m</b></label><input id="dist" type="range" min="1" max="500" step="1" value="1"></div>
+    <div class="presets"><button class="btn small" type="button" data-preset="24">24 GHz</button><button class="btn small" type="button" data-preset="28">28 GHz</button><button class="btn small" type="button" data-preset="60">60 GHz</button><button class="btn small" type="button" data-preset="100">100 GHz</button></div>
+  </div>
+  <div>
+    <div class="readouts">
+      <div class="readout"><div class="rl">Wavelength</div><div class="rv"><span id="lamOut">12.5</span><span class="ru">mm</span></div></div>
+      <div class="readout"><div class="rl">λ/2 element pitch</div><div class="rv"><span id="halfOut">6.2</span><span class="ru">mm</span></div></div>
+      <div class="readout"><div class="rl">Free-space path loss</div><div class="rv"><span id="fsplOut">60.0</span><span class="ru">dB</span></div></div>
+    </div>
+    <p class="fine">FSPL = 20·log10(4πd/λ). Isotropic antennas, free space, no gains or losses. λ/2 is a common pitch for RIS elements.</p>
+  </div>
+</div>"""
+    blocks = ""
+    for a in AREAS:
+        rel = "".join(f"<li>{link_to(r)}</li>" for r in a.get("links", []) if r in BY_ID)
+        if a.get("post"):
+            rel += f'<li><a href="blog/{esc(a["post"])}.html">Background note</a></li>'
+        rel_html = f'<ul class="links">{rel}</ul>' if rel else ""
+        blocks += f"""<section class="panel px" id="{a['id']}"><div class="panel-head"><span class="led info"></span><h2>{esc(a['id'])}</h2></div>
+<div class="panel-body"><div class="grid g-2" style="gap:24px;align-items:start">
+<div><div class="area-head">{icon(a['icon'])}<h3>{esc(a['title'])}</h3></div><p>{esc(a['summary'])}</p>{chips(a.get('keywords'))}{rel_html}</div>
+<div class="readouts">{''.join(readout(r) for r in a['readouts'])}</div></div></div></section>"""
+    body = f"""<div class="page-pad"><h1 class="page-title">Research</h1>
+<p class="lede">Three areas that meet at the receiver front end: analog circuits, mmWave channels and reconfigurable surfaces.</p></div>
+{panel("Link bench", bench, meta="wavelength · path loss", led="info")}
+{sec_title("Areas")}
+<div class="stack">{blocks}</div>"""
+    write("research.html", "research", "Research | " + SITE["name"],
+          "Research areas: analog IC design, RF and mmWave channels, and RIS-assisted systems.", body)
+
+
+def page_publications():
+    toolbar = """<div class="toolbar"><input id="q" type="search" placeholder="Search title, venue, year" aria-label="Search publications">
+<button class="chip-btn" type="button" data-filter="all" aria-pressed="true">All</button>
+<button class="chip-btn" type="button" data-filter="accepted" aria-pressed="false">Accepted</button>
+<button class="chip-btn" type="button" data-filter="in_prep" aria-pressed="false">In preparation</button>
+<span class="count" id="count"></span></div>"""
+    recs = "".join(pub_record(p) for p in PUBS) + '<div class="empty" id="none" hidden>No records match.</div>'
+    body = f"""<div class="page-pad"><h1 class="page-title">Papers</h1>
+<p class="lede">Conference papers and manuscripts. Each record has a BibTeX entry you can copy.</p></div>
+<div class="stack">
+{panel("Filter", toolbar, led="info")}
+<section class="panel px"><div class="panel-head"><span class="led ok"></span><h2>Register</h2><span class="ph-meta">{len(PUBS)} total</span></div><div>{recs}</div></section>
+</div>"""
+    write("publications.html", "publications", "Papers | " + SITE["name"],
+          "Conference papers on mmWave MIMO channels and LNA design for RIS-assisted systems.", body)
+
+
+def page_projects():
+    blocks = ""
+    for p in PROJS:
+        led, label = STATUS[p["status"]]
+        fig = ""
+        if p.get("image") and os.path.exists(os.path.join(ROOT, "images", p["image"])):
+            fig = (f'<figure class="fig"><img src="assets/images/{esc(p["image"])}" alt="{esc(p.get("image_alt", ""))}" loading="lazy">'
+                   f'<figcaption>{esc(p.get("image_alt", ""))}</figcaption></figure>')
+        elif p.get("image"):
+            warn(f"project {p['id']} image '{p['image']}' not found in images/")
+        if not fig and p.get("diagram") == "ldo":
+            fig = ('<figure class="fig">' + LDO_SVG +
+                   "<figcaption>Block diagram: 1.8 V in, 1.2 V out. With R1 = R2 the divider returns 0.6 V to match the reference.</figcaption></figure>")
+        post = (f'<ul class="links"><li><a href="blog/{esc(p["post"])}.html">Read the background note</a></li></ul>'
+                if p.get("post") else "")
+        right = fig or f'<div class="readouts" style="grid-template-columns:1fr">{"".join(readout(s) for s in p["specs"])}</div>'
+        specs = f'<div class="readouts" style="margin-top:14px">{"".join(readout(s) for s in p["specs"])}</div>' if fig else ""
+        blocks += f"""<section class="panel px" id="{p['id']}"><div class="panel-head"><span class="led {led}"></span><h2>{esc(p['code'])}</h2><span class="ph-meta">{label}</span></div>
+<div class="panel-body"><div class="proj-grid"><div>
+<h3 class="proj-title">{esc(p['title'])}</h3><div class="proj-tag">{esc(p['tag'])}</div>
+<p>{esc(p['summary'])}</p>{chips(p.get('tools'))}{post}</div>
+<div>{right}{specs}</div></div></div></section>"""
+    body = f"""<div class="page-pad"><h1 class="page-title">Projects</h1>
+<p class="lede">Designs and studies, with the numbers that define each one.</p></div>
+<div class="stack">{blocks}</div>"""
+    write("projects.html", "projects", "Projects | " + SITE["name"],
+          "Analog IC and RF projects: a CMOS LDO in GPDK045, analog VLSI training and an LNA to RIS link study.", body)
+
+
+def cv_file_ok():
+    fn = CONTACT.get("cv_file", "")
+    return bool(fn) and os.path.exists(os.path.join(ROOT, "files", fn))
+
+
+def page_cv():
+    edu = '<ol class="tl">' + "".join(
+        f"""<li><h3>{esc(e['title'])}</h3><div class="tl-meta">{esc(e['place'])}{' · ' + esc(e['period']) if e.get('period') else ''}</div><p>{esc(e['detail'])}</p></li>"""
+        for e in CV["education"]) + "</ol>"
+    pubs = "".join(f'<p class="cv-line"><span class="mono">{esc(p["code"])}</span>{esc(p["title"])}. {esc(p["venue"])}, {esc(p["year"])}. <em>{STATUS[p["status"]][1]}.</em></p>' for p in PUBS)
+    projs = "".join(f'<p class="cv-line"><span class="mono">{esc(p["code"])}</span><strong>{esc(p["title"])}</strong>. {esc(p["summary"])}</p>' for p in PROJS)
+    rows = "".join(f"<tr><td>{esc(t['name'])}</td><td>{esc(t['domain'])}</td><td>{esc(t['used_in'])}</td></tr>" for t in CV["tools"])
+    reg = f'<div class="table-scroll"><table class="reg"><thead><tr><th>Tool</th><th>Domain</th><th>Used in</th></tr></thead><tbody>{rows}</tbody></table></div>'
+    actions = '<div class="row cv-actions no-print">'
+    if cv_file_ok():
+        actions += f'<a class="btn primary" href="assets/files/{esc(CONTACT["cv_file"])}">Download PDF</a>'
+    else:
+        warn(f"CV file files/{CONTACT.get('cv_file', 'cv.pdf')} not found; the download button is hidden")
+    actions += '<button class="btn" id="printBtn" type="button">Print this page</button></div>'
+    summary = f'<p>{esc(CV["summary"])}</p><p class="mono" style="font-size:13px;color:var(--muted)">{esc(PROFILE["affiliation"])} · {esc(PROFILE["location"])}</p>{actions}'
+    body = f"""<div class="page-pad"><h1 class="page-title">Curriculum vitae</h1></div>
+<div class="stack">
+{panel("Summary", summary, led="ok")}
+<div class="grid g-2">
+  {panel("Education and training", edu, led="info")}
+  {panel("Papers", pubs, led="ok")}
+</div>
+{panel("Research and projects", projs, led="wip")}
+{panel("Tool register", reg, meta="where each tool was used", led="info")}
+</div>"""
+    write("cv.html", "cv", "CV | " + SITE["name"], "Education, papers, projects and tools of " + SITE["name"] + ".", body)
+
+
+def page_writing(posts):
+    items = ""
+    for p in posts:
+        wip = '<span class="tag wip">Draft</span>' if p.get("status") == "draft" else ""
+        items += f"""<article class="rec" style="grid-template-columns:minmax(0,1fr)"><div>
+<h3 class="rec-title"><a class="plain" href="{esc(p['slug'])}.html">{esc(p['title'])}</a></h3>
+<div class="meta">{wip}<time datetime="{esc(p.get('date', ''))}">{esc(p.get('date', ''))}</time><span>{esc(p.get('tag', ''))}</span></div>
+<p>{esc(p.get('summary', ''))}</p></div></article>"""
+    news = '<ul class="log">' + "".join(
+        f"<li><time>{esc(n['date'])}</time><span>{esc(n['text'])}</span></li>" for n in D["news"]) + "</ul>"
+    body = f"""<div class="page-pad"><h1 class="page-title">Writing</h1>
+<p class="lede">Notes on analog design and mmWave systems, plus research news.</p></div>
+<div class="stack">
+<section class="panel px"><div class="panel-head"><span class="led wip"></span><h2>Notes</h2></div><div>{items}</div></section>
+{panel("News", news, led="info")}
+</div>"""
+    write("blog/index.html", "writing", "Writing | " + SITE["name"],
+          "Notes on analog design and mmWave systems.", body, root="../")
+    for p in posts:
+        wip = '<span class="tag wip">Draft</span>' if p.get("status") == "draft" else ""
+        pb = f"""<article class="post">
+<p class="back"><a href="index.html">← All writing</a></p>
+<div class="page-pad"><p class="eyebrow">{esc(p.get('tag', ''))}</p><h1 class="page-title">{esc(p['title'])}</h1>
+<div class="meta">{wip}<time datetime="{esc(p.get('date', ''))}">{esc(p.get('date', ''))}</time><span>{esc(SITE['name'])}</span></div></div>
+<div class="prose">{p['html']}</div></article>"""
+        write(f"blog/{p['slug']}.html", "writing", p["title"] + " | " + SITE["name"],
+              p.get("summary", ""), pb, root="../")
+
+
+def page_contact():
+    c = CONTACT
+    rows = ""
+    email_todo = '<span class="todo">replace in content/site.json</span>' if "example.com" in c["email"] else ""
+    if "example.com" in c["email"]:
+        warn("contact.email is still the placeholder")
+    rows += (f'<dt>Email</dt><dd><a id="mail" href="mailto:{esc(c["email"])}">{esc(c["email"])}</a>'
+             f'<span class="no-print"> <button class="btn small copy-btn" type="button" data-src="mail">Copy</button></span>{email_todo}</dd>')
+    for key, label in (("scholar", "Google Scholar"), ("orcid", "ORCID"), ("github", "GitHub"), ("linkedin", "LinkedIn")):
+        if c.get(key):
+            rows += f'<dt>{label}</dt><dd><a href="{esc(c[key])}">{esc(c[key])}</a></dd>'
+    if cv_file_ok():
+        rows += f'<dt>CV</dt><dd><a href="assets/files/{esc(c["cv_file"])}">Download PDF</a></dd>'
+    rows += f'<dt>Affiliation</dt><dd>{esc(PROFILE["affiliation"])}, {esc(PROFILE["location"])}</dd>'
+    rows += f'<dt>Supervisor</dt><dd>{esc(PROFILE["supervisor"])}</dd>'
+    body = f"""<div class="page-pad"><h1 class="page-title">Contact</h1>
+<p class="lede">For research questions, collaboration and PhD enquiries, email is best.</p></div>
+{panel("Channels", f'<dl class="contact">{rows}</dl>', led="ok")}"""
+    write("contact.html", "contact", "Contact | " + SITE["name"], "Email, CV and profile links.", body)
+
+
+def page_404():
+    body = """<div class="page-pad"><h1 class="page-title">404</h1><p class="lede">No such page. Try the <a href="/index.html">home page</a>.</p></div>"""
+    write("404.html", "", "Page not found | " + SITE["name"], "Page not found.", body)
+
+
+# ---------------------------------------------------------------- run
+def copy_dir(src, dst):
+    if os.path.isdir(src) and os.listdir(src):
+        shutil.copytree(src, dst, dirs_exist_ok=True)
+
+
+def main():
+    if os.path.exists(OUT):
+        shutil.rmtree(OUT)
+    os.makedirs(os.path.join(OUT, "assets"))
+    copy_dir(os.path.join(ROOT, "static"), os.path.join(OUT, "assets"))
+    copy_dir(os.path.join(ROOT, "images"), os.path.join(OUT, "assets", "images"))
+    copy_dir(os.path.join(ROOT, "files"), os.path.join(OUT, "assets", "files"))
+    rows = "".join(
+        f'<rect x="{x}" y="{y}" width="1" height="1" fill="{SPRITE_STATIC[ch]}"/>'
+        for y, r in enumerate(SPRITE) for x, ch in enumerate(r) if ch in SPRITE_STATIC)
+    with open(os.path.join(OUT, "assets", "favicon.svg"), "w", encoding="utf-8") as fh:
+        fh.write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges">{rows}</svg>')
+    open(os.path.join(OUT, ".nojekyll"), "w").close()
+    posts = load_posts()
+    page_home(posts)
+    page_research()
+    page_publications()
+    page_projects()
+    page_cv()
+    page_writing(posts)
+    page_contact()
+    page_404()
+    print(f"Built {len(os.listdir(OUT))} items into docs/")
+    for w in WARN:
+        print("  note:", w)
+
+
+if __name__ == "__main__":
+    main()

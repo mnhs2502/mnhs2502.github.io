@@ -1,0 +1,205 @@
+{
+  "site": {
+    "name": "Shaikat",
+    "title": "Shaikat | Analog IC and mmWave research",
+    "description": "Research portfolio of Shaikat, MSc student in electrical and electronic engineering at AUST, working on analog IC design, RF and mmWave systems and RIS-assisted links."
+  },
+
+  "profile": {
+    "role": "MSc researcher · Electrical and Electronic Engineering",
+    "affiliation": "Ahsanullah University of Science and Technology (AUST)",
+    "location": "Dhaka, Bangladesh",
+    "supervisor": "Prof. A.K.M. Baki",
+    "status": "Open to PhD positions in analog IC design",
+    "photo": "",
+    "photo_alt": "Portrait of Shaikat",
+    "intro": "I design and analyse circuits and radio links, from a 45 nm voltage regulator up to 100 GHz channels.",
+    "bio": [
+      "I am an MSc student in Electrical and Electronic Engineering at AUST in Dhaka, supervised by Prof. A.K.M. Baki. My research covers RF and millimetre-wave communications, reconfigurable intelligent surfaces (RIS), and analog IC design.",
+      "Analog design is where I want to go deeper. Most of my time goes to Cadence Virtuoso, Keysight ADS, MATLAB and NYUSIM, and to writing up what the simulations show."
+    ]
+  },
+
+  "headline": [
+    {"label": "Papers", "value": "auto:publications"},
+    {"label": "Projects", "value": "auto:projects"},
+    {"label": "Bands studied", "value": "24 / 100", "unit": "GHz"},
+    {"label": "Process node", "value": "45", "unit": "nm"}
+  ],
+
+  "contact": {
+    "email": "your.email@example.com",
+    "cv_file": "cv.pdf",
+    "scholar": "",
+    "github": "",
+    "linkedin": "",
+    "orcid": ""
+  },
+
+  "research_areas": [
+    {
+      "id": "analog",
+      "icon": "chip",
+      "title": "Analog IC design",
+      "summary": "CMOS regulators, amplifiers and bias circuits in a 45 nm process. I work from hand calculation to schematic to simulation, and I am learning the layout and tapeout flow through the SICIP programme.",
+      "readouts": [
+        {"label": "Process", "value": "GPDK045"},
+        {"label": "Supply", "value": "1.8", "unit": "V"},
+        {"label": "Load range", "value": "0.1–5", "unit": "mA"},
+        {"label": "Dropout limit", "value": "≤300", "unit": "mV"}
+      ],
+      "keywords": ["LDO regulators", "Load regulation", "Differential amplifiers", "gm/ID", "Process corners"],
+      "links": ["proj-ldo", "proj-sicip"],
+      "post": "load-regulation-pmos-ldo"
+    },
+    {
+      "id": "mmwave",
+      "icon": "wave",
+      "title": "RF and mmWave channels",
+      "summary": "How MIMO channels behave at 24 GHz and 100 GHz in urban microcells, modelled with NYUSIM and analysed in MATLAB, including a SISO versus MIMO spectral efficiency comparison.",
+      "readouts": [
+        {"label": "Bands", "value": "24 / 100", "unit": "GHz"},
+        {"label": "Wavelength", "value": "12.5 / 3.0", "unit": "mm"},
+        {"label": "FSPL at 1 m", "value": "60.0 / 72.4", "unit": "dB"},
+        {"label": "Environment", "value": "UMi"}
+      ],
+      "keywords": ["NYUSIM", "MIMO", "Spectral efficiency", "Urban microcell", "Path loss"],
+      "links": ["pub-marscon"]
+    },
+    {
+      "id": "ris",
+      "icon": "ris",
+      "title": "RIS-assisted systems",
+      "summary": "A circuit-to-system view of reconfigurable intelligent surfaces: how the design of the low-noise amplifier at the receiver changes the performance of an RIS-assisted 24 GHz link.",
+      "readouts": [
+        {"label": "Target band", "value": "24", "unit": "GHz"},
+        {"label": "Typical element pitch", "value": "6.2", "unit": "mm (λ/2)"},
+        {"label": "Path loss model", "value": "Tang et al. 2021"},
+        {"label": "Front end", "value": "LNA in ADS"}
+      ],
+      "keywords": ["RIS", "LNA design", "ADS", "Momentum EM", "Circuit-to-system"],
+      "links": ["pub-icece", "proj-lna-ris"]
+    }
+  ],
+
+  "news": [
+    {"date": "2026", "text": "Paper accepted at IEEE MARSCON 2026."},
+    {"date": "2026", "text": "LNA and RIS paper in preparation for ICECE 2026."},
+    {"date": "2026", "text": "Working through the 16-week SICIP analog VLSI programme at BRAC University."}
+  ],
+
+  "publications": [
+    {
+      "id": "pub-marscon",
+      "code": "P-01",
+      "title": "MIMO channel behaviour at 24 GHz and 100 GHz in urban microcell environments",
+      "authors": "",
+      "venue": "IEEE MARSCON 2026",
+      "year": "2026",
+      "type": "Conference paper",
+      "status": "accepted",
+      "summary": "Compares how MIMO channels behave at 24 GHz and 100 GHz using NYUSIM channel matrices, including a SISO versus MIMO spectral efficiency comparison computed in MATLAB.",
+      "abstract": "",
+      "links": {"pdf": "", "doi": "", "code": ""},
+      "bibtex_key": "shaikat2026marscon"
+    },
+    {
+      "id": "pub-icece",
+      "code": "P-02",
+      "title": "Impact of LNA Design on RIS-Assisted 5G mmWave System Performance at 24 GHz: A Circuit-to-System Analysis",
+      "authors": "",
+      "venue": "ICECE 2026",
+      "year": "2026",
+      "type": "Conference paper (course to conference)",
+      "status": "in_prep",
+      "summary": "Connects an LNA designed in ADS with Momentum EM co-simulation to a MATLAB model of an RIS-assisted link, using the far-field path loss model of Tang et al. (IEEE TWC, 2021).",
+      "abstract": "",
+      "links": {"pdf": "", "doi": "", "code": ""},
+      "bibtex_key": "shaikat2026icece"
+    }
+  ],
+
+  "projects": [
+    {
+      "id": "proj-ldo",
+      "code": "J-01",
+      "title": "CMOS low-dropout regulator in GPDK045",
+      "tag": "Analog IC Design course · Group 1, Project 2",
+      "status": "active",
+      "summary": "PMOS-pass LDO in a 45 nm process, designed in Cadence Virtuoso. My individual investigation covers load regulation across 0.1 to 5 mA and the load-transient response, written up as a report.",
+      "specs": [
+        {"label": "VIN", "value": "1.8", "unit": "V"},
+        {"label": "VOUT", "value": "1.2", "unit": "V"},
+        {"label": "Load", "value": "0.1–5", "unit": "mA"},
+        {"label": "Dropout", "value": "≤300", "unit": "mV @ 5 mA"},
+        {"label": "VREF", "value": "≈0.6", "unit": "V"}
+      ],
+      "tools": ["Cadence Virtuoso", "GPDK045"],
+      "diagram": "ldo",
+      "image": "",
+      "image_alt": "",
+      "post": "load-regulation-pmos-ldo"
+    },
+    {
+      "id": "proj-sicip",
+      "code": "J-02",
+      "title": "SICIP analog VLSI training",
+      "tag": "BRAC University · 16 weeks",
+      "status": "active",
+      "summary": "Training programme covering Cadence Virtuoso, Calibre and a full GDSII tapeout flow. Lab work so far includes common-source and differential amplifiers, and MOS I–V characterisation across SS, SF, FS and FF corners with gm/ID analysis.",
+      "specs": [
+        {"label": "Duration", "value": "16", "unit": "weeks"},
+        {"label": "Corners", "value": "SS SF FS FF"},
+        {"label": "Flow", "value": "Virtuoso → GDSII"}
+      ],
+      "tools": ["Cadence Virtuoso", "Calibre", "GDSII flow"],
+      "diagram": "",
+      "image": "",
+      "image_alt": ""
+    },
+    {
+      "id": "proj-lna-ris",
+      "code": "J-03",
+      "title": "LNA to RIS link co-analysis",
+      "tag": "EEE 6703 · Research",
+      "status": "active",
+      "summary": "A circuit-to-system study that carries LNA noise and gain from ADS into a MATLAB model of an RIS-assisted 24 GHz link. This is the work behind the ICECE 2026 paper.",
+      "specs": [
+        {"label": "Band", "value": "24", "unit": "GHz"},
+        {"label": "Circuit", "value": "LNA + Momentum EM"},
+        {"label": "System", "value": "MATLAB RIS model"}
+      ],
+      "tools": ["Keysight ADS", "Momentum", "MATLAB"],
+      "diagram": "",
+      "image": "",
+      "image_alt": ""
+    }
+  ],
+
+  "cv": {
+    "summary": "MSc student in Electrical and Electronic Engineering with research in RF and mmWave communications, RIS-assisted systems and analog IC design. One conference paper accepted and one in preparation.",
+    "education": [
+      {
+        "title": "MSc, Electrical and Electronic Engineering",
+        "place": "Ahsanullah University of Science and Technology, Dhaka",
+        "period": "",
+        "detail": "Supervisor: Prof. A.K.M. Baki. Coursework: compound semiconductor devices (EEE 6301), advanced microwave and RF engineering (EEE 6703), analog IC design, environmental impact of energy generation in Bangladesh."
+      },
+      {
+        "title": "SICIP analog VLSI training",
+        "place": "BRAC University",
+        "period": "16 weeks, 2026",
+        "detail": "Cadence Virtuoso, Calibre and a full GDSII tapeout flow."
+      }
+    ],
+    "tools": [
+      {"name": "Cadence Virtuoso", "domain": "IC design", "used_in": "LDO project, SICIP labs"},
+      {"name": "Calibre", "domain": "Physical verification", "used_in": "SICIP tapeout flow"},
+      {"name": "Keysight ADS", "domain": "RF circuit design", "used_in": "LNA for the ICECE 2026 paper"},
+      {"name": "Momentum", "domain": "EM co-simulation", "used_in": "LNA for the ICECE 2026 paper"},
+      {"name": "MATLAB", "domain": "System analysis", "used_in": "MARSCON 2026 paper, RIS link model"},
+      {"name": "NYUSIM", "domain": "Channel modelling", "used_in": "MARSCON 2026 paper"},
+      {"name": "LaTeX", "domain": "Reports and papers", "used_in": "Project reports, manuscripts"}
+    ]
+  }
+}
