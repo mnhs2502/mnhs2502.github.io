@@ -192,14 +192,27 @@
         "detail": "Schematic design, gm/ID characterization, custom layout, DRC/LVS physical verification in Calibre, and GDSII tapeout flow."
       }
     ],
-    "tools": [
-      {"name": "Cadence Virtuoso", "domain": "Analog IC design", "used_in": "LDO regulator, analog VLSI labs"},
-      {"name": "Calibre", "domain": "Physical verification", "used_in": "DRC/LVS & GDSII tapeout flow"},
-      {"name": "Keysight ADS", "domain": "RF circuit design", "used_in": "24 GHz LNA design"},
-      {"name": "Momentum", "domain": "EM co-simulation", "used_in": "24 GHz LNA layout parasitics"},
-      {"name": "MATLAB", "domain": "System analysis", "used_in": "MARSCON 2026 & RIS link modelling"},
-      {"name": "NYUSIM", "domain": "Channel modelling", "used_in": "24/100 GHz UMi channel simulation"},
-      {"name": "LaTeX", "domain": "Technical writing", "used_in": "IEEE manuscripts & technical reports"}
+"tools": [
+      {
+        "name": "MATLAB, OptiSystem, COMSOL Multiphysics, CST Microwave Studio, Ansys HFSS, SCAPS-1D, QUCS, Keysight ADS, PowerWorld Simulator, PSpice / OrCAD Capture CIS, DIgSILENT PowerFactory, LINKPlanner, NYUSIM",
+        "domain": "Simulation & Modeling",
+        "used_in": "Analog/RF IC design, 24/100 GHz mmWave channel & RIS modelling, semiconductor/photonic simulations, and power system analysis"
+      },
+      {
+        "name": "Cadence Virtuoso, Cadence ADE Explorer, Calibre, Xschem, Ngspice, SkyWater 130nm PDK, GPDK045",
+        "domain": "IC Design & EDA Tools",
+        "used_in": "45 nm LDO & analog IC design, corner/gm-ID analysis, DRC/LVS physical verification, and open-source IC flows"
+      },
+      {
+        "name": "C, C++, Python, MATLAB, R, Wolfram Language, LaTeX",
+        "domain": "Programming & Markup Languages",
+        "used_in": "Numerical scripting, data/channel analysis, mathematical derivations, IEEE papers, and technical reports"
+      },
+      {
+        "name": "Mathematica, Microsoft Office Suite, Adobe Suite, Visual Studio, Proteus, Git / GitHub, Linux, Windows",
+        "domain": "Software & Tools",
+        "used_in": "Symbolic computation, documentation, visual assets, code/project version control, and cross-platform workflows"
+      }
     ]
   }
 }
