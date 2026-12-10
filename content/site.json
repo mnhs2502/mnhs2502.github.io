@@ -9,11 +9,11 @@
     "role": "MSc researcher · Electrical and Electronic Engineering",
     "affiliation": "Ahsanullah University of Science and Technology (AUST)",
     "location": "Dhaka, Bangladesh",
-    "supervisor": "Prof. A.K.M. Baki",
+    "supervisor": "",
     "status": "Open to PhD positions in analog IC design",
     "photo": "",
     "photo_alt": "Portrait of Shaikat",
-    "intro": "I design and analyse circuits and radio links, from a 45 nm voltage regulator up to 100 GHz channels.",
+    "intro": "",
     "bio": [
       "I am an MSc student in Electrical and Electronic Engineering at AUST in Dhaka, supervised by Prof. A.K.M. Baki. My research covers RF and millimetre-wave communications, reconfigurable intelligent surfaces (RIS), and analog IC design.",
       "Analog design is where I want to go deeper. Most of my time goes to Cadence Virtuoso, Keysight ADS, MATLAB and NYUSIM, and to writing up what the simulations show."
