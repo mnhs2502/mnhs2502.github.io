@@ -1,16 +1,16 @@
 {
   "site": {
-    "name": "Shaikat",
-    "title": "Shaikat | Analog IC and mmWave research",
-    "description": "Research portfolio of Shaikat, MSc student in electrical and electronic engineering at AUST, working on analog IC design, RF and mmWave systems and RIS-assisted links."
+    "name": "Md. Nujratul Haque",
+    "title": "Researcher | Engineer | Communication System | Analog IC Design",
+    "description": "Md. Nujratul Haque, MSc student in electrical and electronic engineering at AUST, working on Wireless Communication System, Wireless Channel Modelling, Analog/RFIC design, RF and mmWave systems and RIS-assisted links."
   },
 
   "profile": {
     "role": "MSc researcher · Electrical and Electronic Engineering",
     "affiliation": "Ahsanullah University of Science and Technology (AUST)",
     "location": "Dhaka, Bangladesh",
-    "supervisor": "Prof. A.K.M. Baki",
-    "status": "Open to PhD positions in analog IC design",
+    %"supervisor": "Prof. A.K.M. Baki",
+    "status": "Open to PhD positions in Wireless Communication, RF Engineering, Analog/RFIC Design",
     "photo": "",
     "photo_alt": "Portrait of Shaikat",
     "intro": "I design and analyse circuits and radio links, from a 45 nm voltage regulator up to 100 GHz channels.",
