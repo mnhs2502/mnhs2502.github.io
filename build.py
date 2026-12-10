@@ -36,6 +36,74 @@ PUBS, PROJS, AREAS, CV = D["publications"], D["projects"], D["research_areas"], 
 BY_ID = {p["id"]: ("publications.html", p) for p in PUBS}
 BY_ID.update({p["id"]: ("projects.html", p) for p in PROJS})
 
+# ---------------------------------------------------------------- design settings
+DESIGN = D.get("design", {})
+# font name: (Google Fonts weights, heading size factor, available weights)
+FONTS = {
+    "Silkscreen": ("400;700", 0.9, [400, 700]),
+    "Pixelify Sans": ("400..700", 1.0, [400, 500, 600, 700]),
+    "Press Start 2P": ("400", 0.55, [400]),
+    "Jersey 10": ("400", 1.25, [400]),
+    "Jersey 15": ("400", 1.2, [400]),
+    "Tiny5": ("400", 1.0, [400]),
+    "DotGothic16": ("400", 1.0, [400]),
+    "VT323": ("400", 1.3, [400]),
+    "IBM Plex Mono": ("400;500", 1.0, [400, 500]),
+    "JetBrains Mono": ("400;500", 1.0, [400, 500]),
+    "IBM Plex Sans": ("400;500;600", 1.0, [400, 500, 600]),
+}
+HEAD_FONT = DESIGN.get("heading_font", "Silkscreen")
+METRIC_FONT = DESIGN.get("metric_font", "Tiny5")
+BODY_FONT = DESIGN.get("body_font", "IBM Plex Mono")
+_w, _scale, _avail = FONTS.get(HEAD_FONT, ("", 1.0, [400, 700]))
+_want = int(DESIGN.get("heading_weight", 700))
+HEAD_WEIGHT = _want if _want in _avail else max([a for a in _avail if a <= _want] or [min(_avail)])
+DEFAULT_THEME = DESIGN.get("default_theme", "dark")
+if DEFAULT_THEME not in ("dark", "light", "auto"):
+    DEFAULT_THEME = "dark"
+
+
+def _hex(v):
+    return v if re.fullmatch(r"#[0-9a-fA-F]{6}", str(v or "")) else ""
+
+
+def _family(name):
+    w = FONTS.get(name, ("", 1.0, []))[0]
+    return name.replace(" ", "+") + (":wght@" + w if w else "")
+
+
+def _stack(name):
+    generic = "monospace" if ("Mono" in name or name in FONTS and name not in ("IBM Plex Sans",)) else "sans-serif"
+    return f'"{esc(name)}",{generic}'
+
+
+def build_font_url():
+    fams, seen = [], set()
+    for n in (HEAD_FONT, METRIC_FONT, BODY_FONT, "IBM Plex Mono"):
+        if n not in seen:
+            seen.add(n)
+            fams.append(_family(n))
+    return "https://fonts.googleapis.com/css2?" + "&".join("family=" + f for f in fams) + "&display=swap"
+
+
+def build_design_style():
+    head, metric = _stack(HEAD_FONT), _stack(METRIC_FONT)
+    body = f'"{esc(BODY_FONT)}",' + ("sans-serif" if BODY_FONT == "IBM Plex Sans" else "ui-monospace,Menlo,Consolas,monospace")
+    css = (f':root{{--font-head:{head};--font-pixel:{head};--font-metric:{metric};'
+           f'--font-body:{body};--font-mono:{body};--h1s:{_scale}}}'
+           f'h1{{font-weight:{HEAD_WEIGHT}}}')
+    ad, al = _hex(DESIGN.get("accent_dark")), _hex(DESIGN.get("accent_light"))
+    if ad:
+        css += f':root{{--accent:{ad}}}'
+    if al:
+        css += (f'@media (prefers-color-scheme: light){{:root:not([data-theme="dark"]){{--accent:{al}}}}}'
+                f':root[data-theme="light"]{{--accent:{al}}}')
+    return "<style>" + css + "</style>"
+
+
+FONT_URL = build_font_url()
+DESIGN_STYLE = build_design_style()
+
 STATUS = {
     "accepted": ("ok", "Accepted"),
     "published": ("info", "Published"),
@@ -233,9 +301,10 @@ def head(title, desc, root):
 <link rel="icon" href="{root}assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Pixelify+Sans:wght@400;500;600&family=VT323&display=swap">
+<link rel="stylesheet" href="{FONT_URL}">
 <link rel="stylesheet" href="{root}assets/style.css">
-<script>try{{var t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t)}}catch(e){{}}</script>
+{DESIGN_STYLE}
+<script>try{{var t=localStorage.getItem('theme')||'{DEFAULT_THEME}';if(t!=='auto')document.documentElement.setAttribute('data-theme',t)}}catch(e){{}}</script>
 </head>
 <body>
 """
