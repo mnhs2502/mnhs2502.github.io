@@ -1,6 +1,6 @@
 {
   "site": {
-    "name": "Shaikat",
+    "name": "Md. Nujratul Hauqe",
     "title": "Shaikat | Analog IC and mmWave Research",
     "description": "MSc researcher in Electrical and Electronic Engineering focusing on analog IC design, RF/mmWave propagation, and RIS-assisted wireless systems."
   },
@@ -20,7 +20,12 @@
     ]
   },
 
-  "headline": [],
+  "headline": [
+    {"label": "Papers", "value": "auto:publications"},
+    {"label": "Projects", "value": "auto:projects"},
+    {"label": "Bands studied", "value": "24 / 100", "unit": "GHz"},
+    {"label": "Process node", "value": "45", "unit": "nm"}
+  ],
 
   "contact": {
     "email": "your.email@example.com",
@@ -188,26 +193,13 @@
       }
     ],
     "tools": [
-      {
-        "domain": "Simulation & Modeling",
-        "name": "MATLAB, OptiSystem, COMSOL Multiphysics, CST Microwave Studio, Ansys HFSS, SCAPS-1D, QUCS, Keysight ADS, PowerWorld Simulator, PSpice / OrCAD Capture CIS, DIgSILENT PowerFactory, LINKPlanner, NYUSIM",
-        "used_in": "Analog/RF IC design, 24/100 GHz mmWave channel & RIS modelling, semiconductor/photonic simulations, and power system analysis"
-      },
-      {
-        "domain": "IC Design & EDA Tools",
-        "name": "Cadence Virtuoso, Cadence ADE Explorer, Calibre, Xschem, Ngspice, SkyWater 130nm PDK, GPDK045",
-        "used_in": "45 nm LDO & analog IC design, corner/gm-ID analysis, DRC/LVS physical verification, and open-source IC flows"
-      },
-      {
-        "domain": "Programming & Markup Languages",
-        "name": "C, C++, Python, MATLAB, R, Wolfram Language, LaTeX",
-        "used_in": "Numerical scripting, data/channel analysis, mathematical derivations, IEEE papers, and technical reports"
-      },
-      {
-        "domain": "Software & Tools",
-        "name": "Mathematica, Microsoft Office Suite, Adobe Suite, Visual Studio, Proteus, Git / GitHub, Linux, Windows",
-        "used_in": "Symbolic computation, documentation, visual assets, code/project version control, and cross-platform workflows"
-      }
+      {"name": "Cadence Virtuoso", "domain": "Analog IC design", "used_in": "LDO regulator, analog VLSI labs"},
+      {"name": "Calibre", "domain": "Physical verification", "used_in": "DRC/LVS & GDSII tapeout flow"},
+      {"name": "Keysight ADS", "domain": "RF circuit design", "used_in": "24 GHz LNA design"},
+      {"name": "Momentum", "domain": "EM co-simulation", "used_in": "24 GHz LNA layout parasitics"},
+      {"name": "MATLAB", "domain": "System analysis", "used_in": "MARSCON 2026 & RIS link modelling"},
+      {"name": "NYUSIM", "domain": "Channel modelling", "used_in": "24/100 GHz UMi channel simulation"},
+      {"name": "LaTeX", "domain": "Technical writing", "used_in": "IEEE manuscripts & technical reports"}
     ]
   }
 }
