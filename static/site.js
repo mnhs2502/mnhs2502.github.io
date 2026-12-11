@@ -3,6 +3,7 @@
   var $ = function (s, c) { return (c || document).querySelector(s); };
   var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var redrawMap = null;
 
   /* theme toggle */
   var themeBtn = $('#themeBtn');
@@ -12,6 +13,7 @@
     var next = cur === 'dark' ? 'light' : 'dark';
     root.setAttribute('data-theme', next);
     try { localStorage.setItem('theme', next); } catch (e) {}
+    if (typeof redrawMap === 'function') redrawMap();
   });
 
   /* clock, Dhaka time */
@@ -28,8 +30,29 @@
   var ctx = canvas ? canvas.getContext('2d') : null;
   if (ctx) {
     var W = 192, H = 96, scene = 0, t = 0.8, picked = false, hover = false;
-    var C = { acc: '#4fe0f0', amb: '#ffb648', fg: '#d8e3ee', mut: '#6f8399', dim: 'rgba(130,160,190,0.4)',
-              grid: 'rgba(130,160,190,0.11)', block: '#1b2a3b', amber2: '#2a2110' };
+    var C = {};
+    var cssVar = function (name, fallback) {
+      var v = getComputedStyle(root).getPropertyValue(name).trim();
+      return v || fallback;
+    };
+    var syncPalette = function () {
+      var acc = cssVar('--accent', '#4fe0f0');
+      var m = /^#?([0-9a-f]{6})$/i.exec(acc);
+      var r = m ? parseInt(m[1].slice(0, 2), 16) : 79;
+      var g = m ? parseInt(m[1].slice(2, 4), 16) : 224;
+      var b = m ? parseInt(m[1].slice(4, 6), 16) : 240;
+      C = {
+        bg: cssVar('--panel', '#0d1621'),
+        acc: acc,
+        amb: cssVar('--amber', '#ffb648'),
+        fg: cssVar('--fg', '#d8e3ee'),
+        mut: cssVar('--muted', '#93a7bb'),
+        dim: 'rgba(' + r + ',' + g + ',' + b + ',0.38)',
+        grid: 'rgba(' + r + ',' + g + ',' + b + ',0.11)',
+        block: cssVar('--panel-hi', '#132033'),
+        amber2: cssVar('--panel', '#0d1621')
+      };
+    };
     var CAPS = [
       'Antennas and metasurfaces: an array of small elements reflects and steers a beam around a blocked path.',
       'Wireless channels: a signal reaches the user by line of sight and by reflections, and the channel model tracks every path.',
@@ -116,16 +139,19 @@
       }
     ];
     var draw = function () {
-      ctx.fillStyle = '#04080c'; ctx.fillRect(0, 0, W, H);
+      if (!C.bg) syncPalette();
+      ctx.fillStyle = C.bg; ctx.fillRect(0, 0, W, H);
       for (var gx = 0; gx <= W; gx += 16) R(gx, 0, 1, H, C.grid);
       for (var gy = 0; gy <= H; gy += 16) R(0, gy, W, 1, C.grid);
       scenes[scene]();
     };
+    redrawMap = function () { syncPalette(); draw(); };
     var cap = $('#mapCap'), tabs = $$('.tab-btn');
     var setScene = function (i, byUser) {
       scene = i; if (byUser) picked = true;
       tabs.forEach(function (b) { b.setAttribute('aria-pressed', String(parseInt(b.getAttribute('data-scene'), 10) === i)); });
       if (cap) cap.textContent = CAPS[i];
+      syncPalette();
       draw();
     };
     canvas.width = W; canvas.height = H;
@@ -217,7 +243,6 @@
     var body = msg + '\n\n' + (name || '') + (reply ? ' (' + reply + ')' : '');
     window.location.href = 'mailto:' + to + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
   });
-
 
   /* photos: pixel-art conversion for the header mark and optional profile picture */
   $$('img[data-pixel]').forEach(function (img) {
