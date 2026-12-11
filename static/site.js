@@ -218,6 +218,56 @@
     window.location.href = 'mailto:' + to + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
   });
 
+
+  /* photos: pixel-art conversion for the header mark and optional profile picture */
+  $$('img[data-pixel]').forEach(function (img) {
+    var n = parseInt(img.getAttribute('data-pixel'), 10) || 24;
+    var go = function () {
+      try {
+        var c = document.createElement('canvas'); c.width = n; c.height = n;
+        var x = c.getContext('2d'), w = img.naturalWidth, h = img.naturalHeight, s = Math.min(w, h);
+        x.drawImage(img, (w - s) / 2, (h - s) / 2, s, s, 0, 0, n, n);
+        c.className = img.className; c.setAttribute('role', 'img'); c.setAttribute('aria-label', img.alt || '');
+        img.parentNode.replaceChild(c, img);
+      } catch (e) {}
+    };
+    if (img.complete && img.naturalWidth) go(); else img.addEventListener('load', go);
+  });
+
+  /* slideshow */
+  var ss = $('#slides');
+  if (ss) {
+    var figs = $$('.slide', ss), idx = 0, dots = [], hov = false, x0 = null;
+    var show = function (i) {
+      idx = (i + figs.length) % figs.length;
+      figs.forEach(function (f, k) { f.hidden = k !== idx; });
+      dots.forEach(function (d, k) { d.setAttribute('aria-current', String(k === idx)); });
+    };
+    var dotsBox = $('#slDots');
+    if (dotsBox && figs.length > 1) {
+      figs.forEach(function (f, k) {
+        var d = document.createElement('button');
+        d.type = 'button'; d.className = 'dot'; d.setAttribute('aria-label', 'Show photo ' + (k + 1));
+        d.addEventListener('click', function () { show(k); });
+        dotsBox.appendChild(d); dots.push(d);
+      });
+      $('#slPrev').addEventListener('click', function () { show(idx - 1); });
+      $('#slNext').addEventListener('click', function () { show(idx + 1); });
+      show(0);
+      if (!reduce) setInterval(function () { if (!hov && !document.hidden) show(idx + 1); }, 5000);
+      ss.addEventListener('pointerenter', function () { hov = true; });
+      ss.addEventListener('pointerleave', function () { hov = false; });
+      ss.addEventListener('pointerdown', function (e) { x0 = e.clientX; });
+      ss.addEventListener('pointerup', function (e) {
+        if (x0 !== null && Math.abs(e.clientX - x0) > 40) show(idx + (e.clientX < x0 ? 1 : -1));
+        x0 = null;
+      });
+      ss.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowRight') show(idx + 1); else if (e.key === 'ArrowLeft') show(idx - 1);
+      });
+    }
+  }
+
   var pr = $('#printBtn');
   if (pr) pr.addEventListener('click', function () { window.print(); });
 })();

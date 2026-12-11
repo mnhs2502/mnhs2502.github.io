@@ -36,6 +36,18 @@ if os.path.exists(_rp):
     with open(_rp, encoding="utf-8") as _fh:
         D["research_areas"] = json.load(_fh)["research_areas"]
 SHOW = D.get("show", {})
+
+
+def _load_opt(name, key):
+    path = os.path.join(ROOT, "content", name)
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as fh:
+            return json.load(fh).get(key, [])
+    return D.get(key, [])
+
+
+SLIDES_CFG = _load_opt("slides.json", "slides")
+DOCS_CFG = _load_opt("documents.json", "documents")
 SITE, PROFILE, CONTACT = D["site"], D["profile"], D["contact"]
 PUBS, PROJS, AREAS, CV = D["publications"], D["projects"], D["research_areas"], D["cv"]
 BY_ID = {p["id"]: ("publications.html", p) for p in PUBS}
@@ -59,9 +71,9 @@ FONTS = {
 }
 HEAD_FONT = DESIGN.get("heading_font", "Silkscreen")
 METRIC_FONT = DESIGN.get("metric_font", "Tiny5")
-BODY_FONT = DESIGN.get("body_font", "IBM Plex Mono")
+BODY_FONT = DESIGN.get("body_font", "IBM Plex Sans")
 _w, _scale, _avail = FONTS.get(HEAD_FONT, ("", 1.0, [400, 700]))
-_want = int(DESIGN.get("heading_weight", 700))
+_want = int(DESIGN.get("heading_weight", 400))
 HEAD_WEIGHT = _want if _want in _avail else max([a for a in _avail if a <= _want] or [min(_avail)])
 DEFAULT_THEME = DESIGN.get("default_theme", "dark")
 if DEFAULT_THEME not in ("dark", "light", "auto"):
@@ -93,9 +105,9 @@ def build_font_url():
 
 def build_design_style():
     head, metric = _stack(HEAD_FONT), _stack(METRIC_FONT)
-    body = f'"{esc(BODY_FONT)}",' + ("sans-serif" if BODY_FONT == "IBM Plex Sans" else "ui-monospace,Menlo,Consolas,monospace")
+    body = f'"{esc(BODY_FONT)}",' + ("ui-monospace,Menlo,Consolas,monospace" if "Mono" in BODY_FONT else "system-ui,sans-serif")
     css = (f':root{{--font-head:{head};--font-pixel:{head};--font-metric:{metric};'
-           f'--font-body:{body};--font-mono:{body};--h1s:{_scale}}}'
+           f'--font-body:{body};--h1s:{_scale}}}'
            f'h1{{font-weight:{HEAD_WEIGHT}}}')
     ad, al = _hex(DESIGN.get("accent_dark")), _hex(DESIGN.get("accent_light"))
     if ad:
@@ -290,10 +302,103 @@ def load_posts():
     return posts
 
 
+# ---------------------------------------------------------------- photos, slides, files
+IMG_EXT = (".jpg", ".jpeg", ".png", ".webp", ".gif")
+
+
+def pretty(fn):
+    stem = os.path.splitext(os.path.basename(fn))[0]
+    return re.sub(r"[-_]+", " ", stem).strip().capitalize()
+
+
+def find_photo():
+    name = PROFILE.get("photo", "")
+    if name:
+        if os.path.exists(os.path.join(ROOT, "images", name)):
+            return name
+        warn(f"profile.photo '{name}' not found in images/")
+        return ""
+    for ext in IMG_EXT:
+        if os.path.exists(os.path.join(ROOT, "images", "profile" + ext)):
+            return "profile" + ext
+    return ""
+
+
+PHOTO = find_photo()
+
+
+def file_url(v):
+    if re.match(r"^(https?:|/|#|mailto:|assets/)", v):
+        return v
+    return "assets/files/" + v
+
+
+def mark_html(root):
+    if PHOTO:
+        return f'<img class="mark-img" src="{root}assets/images/{esc(PHOTO)}" alt="" data-pixel="24" width="28" height="28">'
+    return pixels(SPRITE, SPRITE_FILL)
+
+
+def avatar_html():
+    if PHOTO:
+        px = ' data-pixel="56"' if DESIGN.get("photo_style") == "pixel" else ""
+        return f'<img src="assets/images/{esc(PHOTO)}" alt="{esc(PROFILE.get("photo_alt", ""))}"{px}>'
+    return sprite()
+
+
+def get_slides():
+    sdir = os.path.join(ROOT, "images", "slides")
+    found = sorted(f for f in os.listdir(sdir) if f.lower().endswith(IMG_EXT)) if os.path.isdir(sdir) else []
+    listed = {s["file"]: s for s in SLIDES_CFG if s.get("file")}
+    order = [s["file"] for s in SLIDES_CFG if s.get("file")] + [f for f in found if f not in listed]
+    out = []
+    for f in order:
+        if not os.path.exists(os.path.join(sdir, f)):
+            warn(f"slide image images/slides/{f} not found")
+            continue
+        s = listed.get(f, {})
+        cap = s.get("caption", pretty(f))
+        out.append({"file": f, "caption": cap, "alt": s.get("alt", cap)})
+    return out
+
+
+def slideshow_panel(slides):
+    figs = ""
+    for i, s in enumerate(slides):
+        hid = "" if i == 0 else " hidden"
+        lazy = "" if i == 0 else ' loading="lazy"'
+        figs += (f'<figure class="slide"{hid}><img src="assets/images/slides/{esc(s["file"])}" alt="{esc(s["alt"])}"{lazy}>'
+                 f'<figcaption>{esc(s["caption"])}</figcaption></figure>')
+    bar = ""
+    if len(slides) > 1:
+        bar = ('<div class="sl-bar no-print"><button class="btn small" type="button" id="slPrev" aria-label="Previous photo">&lt;</button>'
+               '<div class="dots" id="slDots"></div><button class="btn small" type="button" id="slNext" aria-label="Next photo">&gt;</button></div>')
+    return panel("Gallery", f'<div class="slideshow" id="slides" tabindex="0" aria-label="Photo slideshow">{figs}</div>{bar}',
+                 meta=f"{len(slides)} photo" + ("s" if len(slides) != 1 else ""), led="info", body_cls="flush")
+
+
+def get_docs():
+    docs, seen = [], set()
+    for d in DOCS_CFG:
+        if not d.get("file"):
+            continue
+        d = dict(d)
+        d["path"] = d["file"] if "/" in d["file"] else "documents/" + d["file"]
+        seen.add(d["path"])
+        docs.append(d)
+    ddir = os.path.join(ROOT, "files", "documents")
+    if os.path.isdir(ddir):
+        for f in sorted(os.listdir(ddir)):
+            if f.lower().endswith(".pdf") and "documents/" + f not in seen:
+                docs.append({"file": f, "path": "documents/" + f, "title": pretty(f)})
+    return docs
+
+
 # ---------------------------------------------------------------- layout
 NAV = [("home", "index.html", "Home"), ("research", "research.html", "Research"),
        ("publications", "publications.html", "Papers"), ("projects", "projects.html", "Projects"),
-       ("cv", "cv.html", "CV"), ("writing", "blog/index.html", "Writing"),
+       ("documents", "documents.html", "Reports"), ("cv", "cv.html", "CV"),
+       ("writing", "blog/index.html", "Writing"),
        ("contact", "contact.html", "Contact")]
 
 
@@ -332,7 +437,7 @@ def chrome_top(active, root):
   <span class="hide-sm">{esc(PROFILE['affiliation'].split('(')[-1].rstrip(')') if '(' in PROFILE['affiliation'] else PROFILE['affiliation'])} · EEE</span>
 </div></div>
 <div class="bar"><div class="wrap bar-in">
-  <a class="mark" href="{root}index.html">{pixels(SPRITE, SPRITE_FILL)}<span>{esc(SITE['name']).upper()}</span></a>
+  <a class="mark" href="{root}index.html">{mark_html(root)}<span>{esc(SITE['name']).upper()}</span></a>
   <nav aria-label="Main">{links}</nav>
   <button class="theme" id="themeBtn" type="button" aria-label="Switch colour theme">THEME</button>
 </div></div>
@@ -415,7 +520,7 @@ def pub_record(p):
     for key, name in (("pdf", "PDF"), ("doi", "DOI"), ("code", "Code")):
         url = p.get("links", {}).get(key, "")
         if url:
-            acts += f'<a class="btn small" href="{esc(url)}">{name}</a>'
+            acts += f'<a class="btn small" href="{esc(file_url(url) if key == "pdf" else url)}">{name}</a>'
     bid = f"bib-{p['id']}"
     authors = f'<div class="rec-meta">{esc(p["authors"])}</div>' if p.get("authors") else \
         '<div class="rec-meta"><span class="todo">add authors in content/site.json</span></div>'
@@ -440,13 +545,7 @@ def auto_value(v):
 
 
 def page_home(posts):
-    photo = PROFILE.get("photo", "")
-    if photo and os.path.exists(os.path.join(ROOT, "images", photo)):
-        av = f'<img src="assets/images/{esc(photo)}" alt="{esc(PROFILE.get("photo_alt", ""))}">'
-    else:
-        if photo:
-            warn(f"profile.photo '{photo}' not found in images/")
-        av = sprite()
+    av = avatar_html()
     intro = f'<p class="lede">{esc(PROFILE["intro"])}</p>' if PROFILE.get("intro") else ""
     status = (f'<p class="statusline"><span class="led ok"></span>{esc(PROFILE["status"])}</p>'
               if PROFILE.get("status") else "")
@@ -473,6 +572,8 @@ def page_home(posts):
     if D.get("headline"):
         tiles = '<div class="tiles">' + "".join(
             readout({**h, "value": auto_value(h["value"])}) for h in D["headline"]) + "</div>"
+    slides = get_slides() if SHOW.get("slides", True) else []
+    slides_html = slideshow_panel(slides) if slides else ""
     areas = ""
     for a in AREAS:
         stage = f'<span class="ph-meta">{esc(a["stage"])}</span>' if a.get("stage") else ""
@@ -501,6 +602,7 @@ def page_home(posts):
     {panel("Research map", mapbody, meta=f"{len(AREAS)} areas", led="info")}
   </div>
   {tiles}
+  {slides_html}
 </div>
 {bench}
 {bottom_html}"""
@@ -575,18 +677,50 @@ def page_projects():
                    "<figcaption>Block diagram: 1.8 V in, 1.2 V out. With R1 = R2 the divider returns 0.6 V to match the reference.</figcaption></figure>")
         post = (f'<ul class="links"><li><a href="blog/{esc(p["post"])}.html">Read the background note</a></li></ul>'
                 if p.get("post") else "")
+        files_html = ""
+        for fl in p.get("files", []):
+            files_html += f'<a class="btn small" href="{esc(file_url(fl["file"]))}">{esc(fl.get("title", "Document"))}</a>'
+        if files_html:
+            files_html = f'<div class="row" style="margin-top:14px">{files_html}</div>'
         right = fig or f'<div class="readouts" style="grid-template-columns:1fr">{"".join(readout(s) for s in p["specs"])}</div>'
         specs = f'<div class="readouts" style="margin-top:14px">{"".join(readout(s) for s in p["specs"])}</div>' if fig else ""
         blocks += f"""<section class="panel px" id="{p['id']}"><div class="panel-head"><span class="led {led}"></span><h2>{esc(p['code'])}</h2><span class="ph-meta">{label}</span></div>
 <div class="panel-body"><div class="proj-grid"><div>
 <h3 class="proj-title">{esc(p['title'])}</h3><div class="proj-tag">{esc(p['tag'])}</div>
-<p>{esc(p['summary'])}</p>{chips(p.get('tools'))}{post}</div>
+<p>{esc(p['summary'])}</p>{chips(p.get('tools'))}{post}{files_html}</div>
 <div>{right}{specs}</div></div></div></section>"""
     body = f"""<div class="page-pad"><h1 class="page-title">Projects</h1>
 <p class="lede">Designs and studies, with the numbers that define each one.</p></div>
 <div class="stack">{blocks}</div>"""
     write("projects.html", "projects", "Projects | " + SITE["name"],
           "Analog IC and RF projects: a CMOS LDO in GPDK045, analog VLSI training and an LNA to RIS link study.", body)
+
+
+def page_documents():
+    docs = get_docs()
+    cards = ""
+    for n, d in enumerate(docs, 1):
+        full = os.path.join(ROOT, "files", d["path"])
+        if not os.path.exists(full):
+            warn(f"document files/{d['path']} not found")
+            continue
+        size = os.path.getsize(full)
+        sz = f"{size / 1048576:.1f} MB" if size >= 102400 else f"{max(1, size // 1024)} KB"
+        href = "assets/files/" + d["path"]
+        title = d.get("title") or pretty(d["file"])
+        meta = " · ".join(x for x in [d.get("type"), d.get("course"), d.get("year")] if x)
+        meta_html = f'<div class="proj-tag">{esc(meta)}</div>' if meta else ""
+        summ = f'<p>{esc(d["summary"])}</p>' if d.get("summary") else ""
+        cards += f"""<section class="panel px" id="doc-{n}"><div class="panel-head"><span class="led ok"></span><h2>D-{n:02d}</h2><span class="ph-meta">PDF · {sz}</span></div>
+<div class="panel-body"><h3 class="proj-title">{esc(title)}</h3>{meta_html}{summ}
+<div class="row"><a class="btn primary small" href="{esc(href)}">Open PDF</a><a class="btn small" href="{esc(href)}" download>Download</a></div>
+<details class="abs" style="margin-top:12px"><summary>Preview</summary><iframe class="pdf" src="{esc(href)}" title="{esc(title)}" loading="lazy"></iframe></details></div></section>"""
+    if not cards:
+        cards = panel("Reports", "<p>Reports and coursework will appear here.</p>", led="wip")
+    body = f"""<div class="page-pad"><h1 class="page-title">Reports</h1>
+<p class="lede">Coursework reports, project write-ups and other documents.</p></div>
+<div class="stack">{cards}</div>"""
+    write("documents.html", "documents", "Reports | " + SITE["name"], "Coursework reports and project documents.", body)
 
 
 def cv_file_ok():
@@ -737,6 +871,7 @@ def main():
     page_research()
     page_publications()
     page_projects()
+    page_documents()
     page_cv()
     page_writing(posts)
     page_contact()

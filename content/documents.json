@@ -1,0 +1,4 @@
+{
+  "_help": "PDFs placed in files/documents appear on the Reports page automatically. Use this file to add a title and details. Example entry: {\"file\": \"ldo-report.pdf\", \"title\": \"CMOS LDO design report\", \"type\": \"Course report\", \"course\": \"Analog IC Design\", \"year\": \"2026\", \"summary\": \"Short description.\"}",
+  "documents": []
+}

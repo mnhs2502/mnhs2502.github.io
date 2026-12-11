@@ -1,0 +1,4 @@
+{
+  "_help": "Slides appear automatically from the pictures in images/slides. Use this file only to set captions. Example entry: {\"file\": \"lab-visit.jpg\", \"caption\": \"At the RF lab, AUST\"}",
+  "slides": []
+}
