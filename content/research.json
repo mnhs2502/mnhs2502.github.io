@@ -26,7 +26,7 @@
         {"label": "Environment", "value": "UMi"}
       ],
       "keywords": ["MIMO", "Spectral efficiency", "UMi / UMa / RMa", "Multipath", "NYUSIM"],
-      "coursework": ["Digital Satellite Communication (EEE 6724)" , "Mobile Cellular Communication (EEE 4273)"],
+      "coursework": ["Digital Satellite Communication (EEE 6724)", "Mobile Cellular Communication (EEE 4273)"],
       "links": ["pub-marscon"]
     },
     {
@@ -40,7 +40,7 @@
         {"label": "Tools", "value": "MATLAB, Simulink, OptiSystem"}
       ],
       "keywords": ["Atmospheric turbulence", "Fog & turbidity", "Pointing error", "BER", "Outage probability"],
-      "coursework": ["Adv. Optical Fibre Comm. (EEE 6702)", "Optical Fiber Comm. (EEE 4175)],
+      "coursework": ["Adv. Optical Fibre Comm. (EEE 6702)", "Optical Fiber Comm. (EEE 4175)"],
       "links": []
     },
     {
@@ -69,7 +69,7 @@
         {"label": "EDA Flow", "value": "Virtuoso, ADE XL, Pegasus, Xschem, Ngspice"}
       ],
       "keywords": ["LDO", "VCO", "Op-amps", "Biasing networks", "gm/ID", "PVT corners", "Magic", "KLayout"],
-      "coursework": ["Electr. I, II (EEE 2103, 2203 )", "Pros. & Fab. Tech. (EEE 4131)"],
+      "coursework": ["Electr. I, II (EEE 2103, 2203)", "Pros. & Fab. Tech. (EEE 4131)"],
       "links": ["proj-ldo", "proj-sicip"],
       "post": "load-regulation-pmos-ldo"
     }
