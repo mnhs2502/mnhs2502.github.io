@@ -431,18 +431,21 @@ def get_slides():
 
 
 def slideshow_panel(slides):
-    figs = ""
+    thumbs = ""
     for i, s in enumerate(slides):
-        hid = "" if i == 0 else " hidden"
-        lazy = "" if i == 0 else ' loading="lazy"'
-        figs += (f'<figure class="slide"{hid}><img src="assets/images/slides/{esc(s["file"])}" alt="{esc(s["alt"])}"{lazy}>'
-                 f'<figcaption>{esc(s["caption"])}</figcaption></figure>')
-    bar = ""
-    if len(slides) > 1:
-        bar = ('<div class="sl-bar no-print"><button class="btn small" type="button" id="slPrev" aria-label="Previous photo">&lt;</button>'
-               '<div class="dots" id="slDots"></div><button class="btn small" type="button" id="slNext" aria-label="Next photo">&gt;</button></div>')
-    return panel("Gallery", f'<div class="slideshow" id="slides" tabindex="0" aria-label="Photo slideshow">{figs}</div>{bar}',
-                 meta=f"{len(slides)} photo" + ("s" if len(slides) != 1 else ""), led="info", body_cls="flush")
+        thumbs += (f'<button class="thumb" type="button" data-i="{i}" data-full="assets/images/slides/{esc(s["file"])}" '
+                   f'data-cap="{esc(s["caption"])}" aria-label="Open photo: {esc(s["caption"])}">'
+                   f'<img src="assets/images/slides/{esc(s["file"])}" alt="{esc(s["alt"])}" loading="lazy">'
+                   f'<span>{esc(s["caption"])}</span></button>')
+    lightbox = """<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Photo viewer" hidden>
+  <button class="lb-x" type="button" id="lbClose" aria-label="Close">×</button>
+  <button class="lb-nav lb-prev" type="button" id="lbPrev" aria-label="Previous photo">‹</button>
+  <figure><img id="lbImg" alt=""><figcaption id="lbCap"></figcaption></figure>
+  <button class="lb-nav lb-next" type="button" id="lbNext" aria-label="Next photo">›</button>
+</div>"""
+    n = len(slides)
+    return (sec_title("Gallery", f"{n} photo" + ("s" if n != 1 else "")) +
+            f'<div class="strip-gal" id="gal">{thumbs}</div>' + lightbox)
 
 
 def get_docs():
@@ -670,10 +673,10 @@ def page_home(posts):
     {panel("Research map", mapbody, meta=f"{len(AREAS)} areas", led="info")}
   </div>
   {tiles}
-  {slides_html}
 </div>
 {bench}
-{bottom_html}"""
+{bottom_html}
+{slides_html}"""
     write("index.html", "home", SITE["title"], SITE["description"], body)
 
 
