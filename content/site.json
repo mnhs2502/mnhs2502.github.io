@@ -241,5 +241,3 @@
     ]
   }
 }
-
-Once you update `site.json` (and `content/research.json` if you keep it), run `python3 build.py` and check your GitHub Actions run to verify it turns green[cite: 1, 2].
