@@ -484,7 +484,7 @@ def head(title, desc, root):
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(desc)}">
 <meta property="og:type" content="website">
-<meta name="theme-color" content="#070b11">
+<meta name="theme-color" content="{esc(PRESETS[_PRESET][0]['bg'])}">
 <link rel="icon" href="{root}assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
