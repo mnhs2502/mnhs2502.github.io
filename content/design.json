@@ -1,9 +1,9 @@
 {
   "preset": "lab",
-  "heading_font": "Press Start 2P",
+  "heading_font": "Space Mono",
   "metric_font": "VT323",
   "body_font": "Space Grotesk",
-  "heading_weight": 400,
+  "heading_weight": 700,
   "text_size": "normal",
   "default_theme": "dark",
   "colors": {},
