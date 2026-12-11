@@ -703,9 +703,11 @@ def page_research():
             rel += f'<li><a href="blog/{esc(a["post"])}.html">Background note</a></li>'
         rel_html = f'<ul class="links">{rel}</ul>' if rel else ""
         stage = f'<span class="ph-meta">{esc(a["stage"])}</span>' if a.get("stage") else ""
+        cw_html = (f'<p class="fine"><strong>Coursework:</strong> {", ".join(esc(c) for c in a.get("coursework", []))}</p>'
+                   if a.get("coursework") else "")
         blocks += f"""<section class="panel px" id="{a['id']}"><div class="panel-head"><span class="led info"></span><h2>{esc(a['id'])}</h2>{stage}</div>
 <div class="panel-body"><div class="grid g-2" style="gap:24px;align-items:start">
-<div><div class="area-head">{icon(a['icon'])}<h3>{esc(a['title'])}</h3></div><p>{esc(a['summary'])}</p>{chips(a.get('keywords'))}{rel_html}</div>
+<div><div class="area-head">{icon(a['icon'])}<h3>{esc(a['title'])}</h3></div><p>{esc(a['summary'])}</p>{chips(a.get('keywords'))}{cw_html}{rel_html}</div>
 <div class="readouts">{''.join(readout(r) for r in a['readouts'])}</div></div></div></section>"""
     body = f"""<div class="page-pad"><h1 class="page-title">Research</h1>
 <p class="lede">Five areas that meet at the receiver front end: antennas, channels, optical links, RF circuits and analog circuits.</p></div>
