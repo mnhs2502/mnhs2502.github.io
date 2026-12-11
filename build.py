@@ -55,66 +55,134 @@ BY_ID.update({p["id"]: ("projects.html", p) for p in PROJS})
 
 # ---------------------------------------------------------------- design settings
 DESIGN = D.get("design", {})
-# font name: (Google Fonts weights, heading size factor, available weights)
+_dp = os.path.join(ROOT, "content", "design.json")
+if os.path.exists(_dp):
+    with open(_dp, encoding="utf-8") as _fh:
+        DESIGN = {k: v for k, v in json.load(_fh).items() if not k.startswith("_")}
+
+# font name: (Google Fonts weights, heading size factor, available weights, family type)
 FONTS = {
-    "Silkscreen": ("400;700", 0.9, [400, 700]),
-    "Pixelify Sans": ("400..700", 1.0, [400, 500, 600, 700]),
-    "Press Start 2P": ("400", 0.55, [400]),
-    "Jersey 10": ("400", 1.25, [400]),
-    "Jersey 15": ("400", 1.2, [400]),
-    "Tiny5": ("400", 1.0, [400]),
-    "DotGothic16": ("400", 1.0, [400]),
-    "VT323": ("400", 1.3, [400]),
-    "IBM Plex Mono": ("400;500", 1.0, [400, 500]),
-    "JetBrains Mono": ("400;500", 1.0, [400, 500]),
-    "IBM Plex Sans": ("400;500;600", 1.0, [400, 500, 600]),
+    "Silkscreen": ("400;700", 0.9, [400, 700], "mono"),
+    "Pixelify Sans": ("400..700", 1.0, [400, 500, 600, 700], "mono"),
+    "Press Start 2P": ("400", 0.55, [400], "mono"),
+    "Jersey 10": ("400", 1.25, [400], "mono"),
+    "Jersey 15": ("400", 1.2, [400], "mono"),
+    "Tiny5": ("400", 1.0, [400], "mono"),
+    "DotGothic16": ("400", 1.0, [400], "mono"),
+    "VT323": ("400", 1.3, [400], "mono"),
+    "IBM Plex Mono": ("400;500", 1.0, [400, 500], "mono"),
+    "JetBrains Mono": ("400;500", 1.0, [400, 500], "mono"),
+    "Space Mono": ("400;700", 1.0, [400, 700], "mono"),
+    "Share Tech Mono": ("400", 1.0, [400], "mono"),
+    "Roboto Mono": ("400;500", 1.0, [400, 500], "mono"),
+    "Fira Code": ("400;500", 1.0, [400, 500], "mono"),
+    "IBM Plex Sans": ("400;500;600", 1.0, [400, 500, 600], "sans"),
+    "Inter": ("400;500;600", 1.0, [400, 500, 600], "sans"),
+    "Space Grotesk": ("400;500;700", 1.0, [400, 500, 700], "sans"),
 }
 HEAD_FONT = DESIGN.get("heading_font", "Silkscreen")
 METRIC_FONT = DESIGN.get("metric_font", "Tiny5")
 BODY_FONT = DESIGN.get("body_font", "IBM Plex Sans")
-_w, _scale, _avail = FONTS.get(HEAD_FONT, ("", 1.0, [400, 700]))
+for _name, _label in ((HEAD_FONT, "heading_font"), (METRIC_FONT, "metric_font"), (BODY_FONT, "body_font")):
+    if _name not in FONTS:
+        warn(f"design.{_label} '{_name}' is not in the font list; see the picker page for valid names")
+_w, _scale, _avail, _ = FONTS.get(HEAD_FONT, ("", 1.0, [400, 700], "mono"))
 _want = int(DESIGN.get("heading_weight", 400))
 HEAD_WEIGHT = _want if _want in _avail else max([a for a in _avail if a <= _want] or [min(_avail)])
 DEFAULT_THEME = DESIGN.get("default_theme", "dark")
 if DEFAULT_THEME not in ("dark", "light", "auto"):
     DEFAULT_THEME = "dark"
+TEXT_PX = {"small": 14, "normal": 15, "large": 17}.get(DESIGN.get("text_size", "normal"), 15)
+
+# colour presets: (dark values, light values). bg, panel, fg, accent, amber
+PRESETS = {
+    "lab": ({"bg": "#070b11", "panel": "#0d1621", "fg": "#d8e3ee", "accent": "#4fe0f0", "amber": "#ffb648"},
+            {"bg": "#eaf0f5", "panel": "#ffffff", "fg": "#12202e", "accent": "#006b80", "amber": "#985a00"}),
+    "terminal": ({"bg": "#050a06", "panel": "#0b140c", "fg": "#d3ecd6", "accent": "#5cf08a", "amber": "#f0d04a"},
+                 {"bg": "#eef5ee", "panel": "#ffffff", "fg": "#13261a", "accent": "#12703a", "amber": "#8a6a00"}),
+    "amber": ({"bg": "#0c0905", "panel": "#17110a", "fg": "#f1e6d2", "accent": "#ffb648", "amber": "#5cd6e8"},
+              {"bg": "#f7f1e6", "panel": "#fffdf8", "fg": "#2a1f10", "accent": "#a15d00", "amber": "#006b80"}),
+    "violet": ({"bg": "#0a0814", "panel": "#130f22", "fg": "#e3dff2", "accent": "#b794ff", "amber": "#ffcf5c"},
+               {"bg": "#f1eefa", "panel": "#ffffff", "fg": "#1d1533", "accent": "#5b34b8", "amber": "#8a5a00"}),
+    "paper": ({"bg": "#14171c", "panel": "#1c2027", "fg": "#e8e6e1", "accent": "#e07a5f", "amber": "#81b29a"},
+              {"bg": "#f4f1ea", "panel": "#fffefb", "fg": "#23211d", "accent": "#b8452a", "amber": "#2f6f57"}),
+}
+_PRESET = DESIGN.get("preset", "lab")
+if _PRESET not in PRESETS:
+    warn(f"design.preset '{_PRESET}' unknown; using 'lab'. Valid: " + ", ".join(PRESETS))
+    _PRESET = "lab"
 
 
 def _hex(v):
     return v if re.fullmatch(r"#[0-9a-fA-F]{6}", str(v or "")) else ""
 
 
+def _rgb(h):
+    return tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
+
+
+def _mix(a, b, t):
+    ra, rb = _rgb(a), _rgb(b)
+    return "#%02x%02x%02x" % tuple(round(ra[k] + (rb[k] - ra[k]) * t) for k in range(3))
+
+
+def _lum(h):
+    r, g, bl = [c / 255 for c in _rgb(h)]
+    return 0.2126 * r + 0.7152 * g + 0.0722 * bl
+
+
+def _theme_vars(base, custom, dark):
+    c = dict(base)
+    for k in ("bg", "panel", "fg", "accent", "amber"):
+        if _hex((custom or {}).get(k)):
+            c[k] = custom[k]
+    line = _mix(c["bg"], _mix(c["fg"], c["accent"], 0.35), 0.2 if dark else 0.28)
+    r, g, bl = _rgb(c["accent"])
+    return {
+        "--bg": c["bg"], "--panel": c["panel"], "--panel-hi": _mix(c["panel"], c["fg"], 0.05 if dark else 0.03),
+        "--line": line, "--fg": c["fg"], "--muted": _mix(c["bg"], c["fg"], 0.62 if dark else 0.7),
+        "--accent": c["accent"], "--accent-ink": "#04141a" if _lum(c["accent"]) > 0.4 else "#ffffff",
+        "--amber": c["amber"], "--grid": f"rgba({r},{g},{bl},{0.045 if dark else 0.07})",
+        "--shadow": "#000000" if dark else line,
+    }
+
+
+def _decl(vs, scheme):
+    return ";".join(f"{k}:{v}" for k, v in vs.items()) + f";color-scheme:{scheme}"
+
+
 def _family(name):
-    w = FONTS.get(name, ("", 1.0, []))[0]
+    w = FONTS.get(name, ("", 1.0, [], "mono"))[0]
     return name.replace(" ", "+") + (":wght@" + w if w else "")
 
 
 def _stack(name):
-    generic = "monospace" if ("Mono" in name or name in FONTS and name not in ("IBM Plex Sans",)) else "sans-serif"
-    return f'"{esc(name)}",{generic}'
+    kind = FONTS.get(name, ("", 1, [], "mono"))[3]
+    return f'"{esc(name)}",' + ("system-ui,sans-serif" if kind == "sans" else "ui-monospace,Menlo,Consolas,monospace")
 
 
 def build_font_url():
     fams, seen = [], set()
     for n in (HEAD_FONT, METRIC_FONT, BODY_FONT, "IBM Plex Mono"):
-        if n not in seen:
+        if n in FONTS and n not in seen:
             seen.add(n)
             fams.append(_family(n))
     return "https://fonts.googleapis.com/css2?" + "&".join("family=" + f for f in fams) + "&display=swap"
 
 
 def build_design_style():
-    head, metric = _stack(HEAD_FONT), _stack(METRIC_FONT)
-    body = f'"{esc(BODY_FONT)}",' + ("ui-monospace,Menlo,Consolas,monospace" if "Mono" in BODY_FONT else "system-ui,sans-serif")
-    css = (f':root{{--font-head:{head};--font-pixel:{head};--font-metric:{metric};'
-           f'--font-body:{body};--h1s:{_scale}}}'
-           f'h1{{font-weight:{HEAD_WEIGHT}}}')
-    ad, al = _hex(DESIGN.get("accent_dark")), _hex(DESIGN.get("accent_light"))
-    if ad:
-        css += f':root{{--accent:{ad}}}'
-    if al:
-        css += (f'@media (prefers-color-scheme: light){{:root:not([data-theme="dark"]){{--accent:{al}}}}}'
-                f':root[data-theme="light"]{{--accent:{al}}}')
+    head, metric, body = _stack(HEAD_FONT), _stack(METRIC_FONT), _stack(BODY_FONT)
+    mono = _stack(DESIGN.get("mono_font", "IBM Plex Mono"))
+    dark_base, light_base = PRESETS[_PRESET]
+    dv = _theme_vars(dark_base, DESIGN.get("colors"), True)
+    lv = _theme_vars(light_base, DESIGN.get("colors_light"), False)
+    fonts = (f"--font-head:{head};--font-pixel:{head};--font-metric:{metric};"
+             f"--font-body:{body};--font-mono:{mono};--h1s:{_scale}")
+    css = (f":root{{{_decl(dv, 'dark')};{fonts}}}"
+           f"@media (prefers-color-scheme: light){{:root:not([data-theme=\"dark\"]){{{_decl(lv, 'light')}}}}}"
+           f":root[data-theme=\"light\"]{{{_decl(lv, 'light')}}}"
+           f":root[data-theme=\"dark\"]{{{_decl(dv, 'dark')}}}"
+           f"h1{{font-weight:{HEAD_WEIGHT}}}body{{font-size:{TEXT_PX}px}}")
     return "<style>" + css + "</style>"
 
 
