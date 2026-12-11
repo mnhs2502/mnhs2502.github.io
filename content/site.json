@@ -20,12 +20,7 @@
     ]
   },
 
-  "headline": [
-    {"label": "Papers", "value": "auto:publications"},
-    {"label": "Projects", "value": "auto:projects"},
-    {"label": "Bands studied", "value": "24 / 100", "unit": "GHz"},
-    {"label": "Process node", "value": "45", "unit": "nm"}
-  ],
+  "headline": [],
 
   "contact": {
     "email": "your.email@example.com",
