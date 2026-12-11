@@ -326,3 +326,8 @@ iframe.pdf { width: 100%; height: 520px; border: 2px solid var(--line); margin-t
 .lb-x { position: absolute; top: max(12px, env(safe-area-inset-top, 0px)); right: max(12px, env(safe-area-inset-right, 0px)); }
 .lb-x:hover, .lb-nav:hover { border-color: var(--accent); color: var(--accent); }
 @media (max-width: 640px) { .thumb { width: 140px; } .thumb img { height: 92px; } .lb-nav { width: 34px; height: 34px; } }
+
+/* medium slideshow window at the bottom */
+.gal-wrap { max-width: 640px; margin: 0 auto; }
+.gal-win .slide img { aspect-ratio: 16 / 9; max-height: none; width: 100%; object-fit: cover; display: block; }
+@media (max-width: 640px) { .gal-win .slide img { aspect-ratio: 4 / 3; } }
