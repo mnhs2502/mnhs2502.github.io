@@ -1,8 +1,8 @@
 {
   "site": {
-    "name": "Md. Nujratul Hauqe",
-    "title": "Shaikat | Analog IC and mmWave Research",
-    "description": "MSc researcher in Electrical and Electronic Engineering focusing on analog IC design, RF/mmWave propagation, and RIS-assisted wireless systems."
+    "name": "Md. Nujratul Haque",
+    "title": "Md. Nujratul Haque | Electrical & Electronic Engineering Research",
+    "description": "Portfolio of Md. Nujratul Haque, MSc researcher in Electrical and Electronic Engineering covering analog and RFIC design, antennas and metasurfaces, wireless channels, and free-space optical communications."
   },
 
   "profile": {
@@ -10,75 +10,100 @@
     "affiliation": "Ahsanullah University of Science and Technology (AUST)",
     "location": "Dhaka, Bangladesh",
     "supervisor": "",
-    "status": "Open to PhD positions in Analog & RF IC Design",
+    "status": "Open to PhD positions in Analog/RF IC, Electromagnetics & Wireless/Optical Systems",
     "photo": "",
     "photo_alt": "Portrait of Shaikat",
-    "intro": "Designing CMOS analog circuits at 45 nm and analyzing 24/100 GHz mmWave and RIS-assisted communication links.",
+    "intro": "MSc researcher in Electrical and Electronic Engineering working across analog and RFIC design, antennas and metasurfaces, wireless channel modeling, and free-space optical communications.",
     "bio": [
-      "I am an MSc researcher in Electrical and Electronic Engineering at Ahsanullah University of Science and Technology (AUST) in Dhaka. My research spans CMOS analog integrated circuit design, RF and millimetre-wave channel modelling, and reconfigurable intelligent surfaces (RIS).",
-      "My primary focus is analog IC design—taking circuits from hand-calculated gm/ID sizing to schematic simulation and physical layout verification in Cadence Virtuoso and Calibre, alongside circuit-to-system RF simulations in Keysight ADS, MATLAB, and NYUSIM."
+      "I am an MSc researcher in Electrical and Electronic Engineering at Ahsanullah University of Science and Technology (AUST) in Dhaka. My work spans analog IC and RFIC design, antennas and metasurfaces, wireless communication and channel modeling, and free-space optical communications.",
+      "Across circuit and system studies, I combine analytical modeling and relevant coursework with tools such as Cadence Virtuoso, Calibre, Keysight ADS, CST, HFSS, OptiSystem, MATLAB, and NYUSIM to turn theoretical models into verified designs and technical write-ups."
     ]
   },
 
-  "headline": [
-    {"label": "Papers", "value": "auto:publications"},
-    {"label": "Projects", "value": "auto:projects"},
-    {"label": "Bands studied", "value": "24 / 100", "unit": "GHz"},
-    {"label": "Process node", "value": "45", "unit": "nm"}
-  ],
+  "headline": [],
 
   "contact": {
     "email": "your.email@example.com",
     "cv_file": "cv.pdf",
-    "scholar": "",
-    "github": "",
-    "linkedin": "",
+    "scholar": "https://scholar.google.com/citations?user=EaR93dcAAAAJ&hl=en",
+    "github": "https://github.com/mnhs2502",
+    "linkedin": "https://www.linkedin.com/in/mdnujratulhaque007/",
     "orcid": ""
   },
 
   "research_areas": [
     {
-      "id": "analog",
-      "icon": "chip",
-      "title": "Analog IC Design",
-      "summary": "CMOS voltage regulators, operational amplifiers, and biasing networks in a 45 nm process—spanning hand analysis, schematic design, corner verification, and physical layout through the GDSII tapeout flow.",
+      "id": "antenna",
+      "icon": "ris",
+      "title": "Antennas and Metasurfaces",
+      "stage": "Active",
+      "summary": "Design and simulation of antennas, RIS metasurfaces, and microwave components across frequency bands—covering impedance matching, electromagnetic simulation, and VNA/horn-antenna measurement workflows.",
       "readouts": [
-        {"label": "Process", "value": "GPDK045"},
-        {"label": "Supply", "value": "1.8", "unit": "V"},
-        {"label": "Load range", "value": "0.1–5", "unit": "mA"},
-        {"label": "Dropout limit", "value": "≤300", "unit": "mV"}
+        {"label": "Tools", "value": "CST, HFSS, Keysight ADS"}
       ],
-      "keywords": ["LDO regulators", "Load regulation", "Differential amplifiers", "gm/ID", "Process corners"],
-      "links": ["proj-ldo", "proj-sicip"],
-      "post": "load-regulation-pmos-ldo"
+      "keywords": ["Smith chart", "Impedance matching", "Metasurfaces", "RIS", "VNA"],
+      "coursework": ["Advanced Microwave and RF Engineering (EEE 6703)", "Microwave Engineering (EEE 4173)"],
+      "links": ["pub-icece", "proj-lna-ris"]
     },
     {
-      "id": "mmwave",
-      "icon": "wave",
-      "title": "RF and mmWave Channels",
-      "summary": "Statistical channel characterization and SISO vs. MIMO spectral efficiency evaluation at 24 GHz and 100 GHz in urban microcell (UMi) scenarios using NYUSIM and MATLAB.",
+      "id": "channel",
+      "icon": "net",
+      "title": "Wireless Communication and Channel Modeling",
+      "stage": "Active",
+      "summary": "Statistical channel modeling and SISO versus MIMO link analysis across UMi, UMa, and RMa scenarios under LOS, NLOS, and multipath propagation conditions.",
       "readouts": [
-        {"label": "Bands", "value": "24 / 100", "unit": "GHz"},
+        {"label": "Tools", "value": "MATLAB, NYUSIM"},
         {"label": "Wavelength", "value": "12.5 / 3.0", "unit": "mm"},
         {"label": "FSPL at 1 m", "value": "60.0 / 72.4", "unit": "dB"},
         {"label": "Environment", "value": "UMi"}
       ],
-      "keywords": ["NYUSIM", "MIMO", "Spectral efficiency", "Urban microcell", "Path loss"],
+      "keywords": ["MIMO", "Spectral efficiency", "UMi / UMa / RMa", "Multipath", "NYUSIM"],
+      "coursework": ["Digital Satellite Communication (EEE 6724)", "Mobile Cellular Communication (EEE 4273)"],
       "links": ["pub-marscon"]
     },
     {
-      "id": "ris",
-      "icon": "ris",
-      "title": "RIS-Assisted Systems",
-      "summary": "Circuit-to-system co-analysis examining how receiver low-noise amplifier (LNA) gain and noise figure govern end-to-end link performance in RIS-assisted 24 GHz mmWave systems.",
+      "id": "fso",
+      "icon": "laser",
+      "title": "Free-Space Optical Communication",
+      "stage": "Exploring",
+      "summary": "Modeling terrestrial free-space optical and underwater optical wireless (UWOC) links under atmospheric turbulence, fog, turbidity, and pointing errors for UAV and AUV scenarios, evaluated via BER, eye diagrams, SNR, and outage probability.",
       "readouts": [
-        {"label": "Target band", "value": "24", "unit": "GHz"},
-        {"label": "Typical element pitch", "value": "6.2", "unit": "mm (λ/2)"},
-        {"label": "Path loss model", "value": "Tang et al. 2021"},
-        {"label": "Front end", "value": "LNA in ADS"}
+        {"label": "Wavelengths", "value": "450 / 1550", "unit": "nm"},
+        {"label": "Tools", "value": "MATLAB, Simulink, OptiSystem"}
       ],
-      "keywords": ["RIS", "LNA design", "ADS", "Momentum EM", "Circuit-to-system"],
-      "links": ["pub-icece", "proj-lna-ris"]
+      "keywords": ["Atmospheric turbulence", "Fog & turbidity", "Pointing error", "BER", "Outage probability"],
+      "coursework": ["Adv. Optical Fibre Comm. (EEE 6702)", "Optical Fiber Comm. (EEE 4175)"],
+      "links": []
+    },
+    {
+      "id": "rfic",
+      "icon": "antenna",
+      "title": "RFIC Design",
+      "stage": "Growing",
+      "summary": "Transistor-level silicon RF front-end building blocks—including low-noise amplifiers, mixers, and oscillators—evaluated through S-parameters, stability/Smith-chart load analysis, noise figure, and linearity.",
+      "readouts": [
+        {"label": "Tools", "value": "Cadence Virtuoso, EMX, Keysight ADS"},
+        {"label": "Blocks", "value": "LNA, Mixer, VCO"}
+      ],
+      "keywords": ["LNA", "Mixer", "VCO", "S-parameters", "Noise figure", "Harmonic balance", "IP3"],
+      "coursework": ["Advanced Microwave and RF Engineering (EEE 6703)", "Compound Semiconductor Devices (EEE 6301)"],
+      "links": []
+    },
+    {
+      "id": "analog",
+      "icon": "chip",
+      "title": "Analog IC Design",
+      "stage": "Active",
+      "summary": "Design and verification of CMOS VCOs, LDOs, op-amps, and biasing circuits across process nodes—covering analytical sizing, schematic simulation, PVT corners, physical layout, and post-layout analysis to GDSII.",
+      "readouts": [
+        {"label": "Commercial PDKs", "value": "GPDK045, GPDK090, GPDK180"},
+        {"label": "Open PDKs", "value": "ihp-sg13g2, gf180mcu, sky130A"},
+        {"label": "EDA Flow", "value": "Virtuoso, ADE XL, Pegasus, Xschem, Ngspice"}
+      ],
+      "keywords": ["LDO", "VCO", "Op-amps", "Biasing networks", "gm/ID", "PVT corners", "Magic", "KLayout"],
+      "coursework": ["Electr. I, II (EEE 2103, 2203)", "Pros. & Fab. Tech. (EEE 4131)"],
+      "links": ["proj-ldo", "proj-sicip"],
+      "post": "load-regulation-pmos-ldo"
     }
   ],
 
@@ -177,13 +202,13 @@
   ],
 
   "cv": {
-    "summary": "MSc researcher in Electrical and Electronic Engineering specializing in CMOS analog IC design, 24/100 GHz mmWave propagation, and RIS-assisted wireless systems.",
+    "summary": "MSc researcher in Electrical and Electronic Engineering working across analog and RFIC design, antennas and metasurfaces, wireless channel modeling, and free-space optical communications.",
     "education": [
       {
         "title": "MSc in Electrical and Electronic Engineering",
         "place": "Ahsanullah University of Science and Technology (AUST), Dhaka",
         "period": "",
-        "detail": "Coursework: Analog IC Design, Advanced Microwave and RF Engineering (EEE 6703), Compound Semiconductor Devices (EEE 6301), and Environmental Impact of Energy Generation."
+        "detail": "Coursework: Advanced Microwave and RF Engineering (EEE 6703), Digital Satellite Communication (EEE 6724), Adv. Optical Fibre Comm. (EEE 6702), and Compound Semiconductor Devices (EEE 6301)."
       },
       {
         "title": "Certificate in Analog VLSI Circuit and Layout Design",
@@ -193,13 +218,28 @@
       }
     ],
     "tools": [
-      {"name": "Cadence Virtuoso", "domain": "Analog IC design", "used_in": "LDO regulator, analog VLSI labs"},
-      {"name": "Calibre", "domain": "Physical verification", "used_in": "DRC/LVS & GDSII tapeout flow"},
-      {"name": "Keysight ADS", "domain": "RF circuit design", "used_in": "24 GHz LNA design"},
-      {"name": "Momentum", "domain": "EM co-simulation", "used_in": "24 GHz LNA layout parasitics"},
-      {"name": "MATLAB", "domain": "System analysis", "used_in": "MARSCON 2026 & RIS link modelling"},
-      {"name": "NYUSIM", "domain": "Channel modelling", "used_in": "24/100 GHz UMi channel simulation"},
-      {"name": "LaTeX", "domain": "Technical writing", "used_in": "IEEE manuscripts & technical reports"}
+      {
+        "domain": "Simulation & Modeling",
+        "name": "MATLAB, OptiSystem, COMSOL Multiphysics, CST Microwave Studio, Ansys HFSS, SCAPS-1D, QUCS, Keysight ADS, PowerWorld Simulator, PSpice / OrCAD Capture CIS, DIgSILENT PowerFactory, LINKPlanner, NYUSIM",
+        "used_in": "Analog/RFIC and antenna/metasurface modeling, wireless & optical (FSO/UWOC) channel simulations, semiconductor/photonic studies, and power system analysis"
+      },
+      {
+        "domain": "IC Design & EDA Tools",
+        "name": "Cadence Virtuoso, Cadence ADE Explorer, Calibre, Xschem, Ngspice, SkyWater 130nm PDK, GPDK045",
+        "used_in": "45 nm LDO & analog IC design, corner/gm-ID analysis, DRC/LVS physical verification, and open-source IC flows"
+      },
+      {
+        "domain": "Programming & Markup Languages",
+        "name": "C, C++, Python, MATLAB, R, Wolfram Language, LaTeX",
+        "used_in": "Numerical scripting, data/channel analysis, mathematical derivations, IEEE papers, and technical reports"
+      },
+      {
+        "domain": "Software & Tools",
+        "name": "Mathematica, Microsoft Office Suite, Adobe Suite, Visual Studio, Proteus, Git / GitHub, Linux, Windows",
+        "used_in": "Symbolic computation, documentation, visual assets, code/project version control, and cross-platform workflows"
+      }
     ]
   }
 }
+
+Once you update `site.json` (and `content/research.json` if you keep it), run `python3 build.py` and check your GitHub Actions run to verify it turns green[cite: 1, 2].
