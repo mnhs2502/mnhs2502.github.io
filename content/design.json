@@ -1,9 +1,8 @@
 {
-  "_help": "Change the words after the colons, keep the quotes and commas. The picker page makes this file for you.",
   "preset": "lab",
-  "heading_font": "Silkscreen",
-  "metric_font": "Tiny5",
-  "body_font": "IBM Plex Sans",
+  "heading_font": "Press Start 2P",
+  "metric_font": "VT323",
+  "body_font": "Space Grotesk",
   "heading_weight": 400,
   "text_size": "normal",
   "default_theme": "dark",
