@@ -192,12 +192,12 @@
       "text": "Sat for the Exam of Semester Final. Compound Semiconductor Devices. Such a Boring Course!!"
     }
   ],
-  "publications": [
+   "publications": [
     {
       "id": "pub-marscon",
       "code": "P-01",
       "title": "Comparative Study of Channel Behavior and MIMO Performance at 24 GHz and 100 GHz in UMi Environment",
-      "authors": "Md. Nujratul Haque", "Faiyaz Mohammad Akbar", "Bobby Barua",
+      "authors": "Md. Nujratul Haque, Faiyaz Mohammad Akbar, Bobby Barua",
       "venue": "IEEE MARSCON 2026",
       "year": "2026",
       "type": "Conference paper",
@@ -211,16 +211,16 @@
       },
       "bibtex_key": ""
     },
-        {
-      "id": "pub-marscon",
+    {
+      "id": "pub-qpain",
       "code": "P-02",
       "title": "Comparative Analysis of 6G Frequency Bands for Propagation in Urban and Rural Non-Line-of-Sight Environments",
       "authors": "Md. Nujratul Haque",
       "venue": "2025 International Conference on Quantum Photonics, Artificial Intelligence, and Networking (QPAIN)",
-      "year": "2026",
+      "year": "2025",
       "type": "Conference paper",
-      "status": "accepted",
-      "summary": "Evaluates 24 GHz and 100 GHz channel characteristics and SISO versus MIMO spectral efficiency in urban microcell environments using NYUSIM channel realizations and MATLAB.",
+      "status": "published",
+      "summary": "",
       "abstract": "",
       "links": {
         "pdf": "",
@@ -230,14 +230,14 @@
       "bibtex_key": ""
     },
     {
-      "id": "pub-icece",
+      "id": "pub-iciset",
       "code": "P-03",
       "title": "Design of an Effective Multiband Linear and Circular Polarization Converter Using Reflective Metasurface",
       "authors": "Md. Nujratul Haque",
       "venue": "2024 International Conference on Innovations in Science, Engineering and Technology (ICISET)",
       "year": "2024",
       "type": "Conference paper",
-      "status": "in_prep",
+      "status": "published",
       "summary": "This paper presents a reflective metasurface polarization converter featuring a metallic circle split into four segments by a 45° cross-shaped gap over a dielectric and ground layer. It converts linearly polarized waves into orthogonal linear waves (7.85–8.33 GHz, 14.95–17.8 GHz) and circularly polarized waves (7.385–7.63 GHz, 8.645–10.11 GHz, 11.13–14.035 GHz) with high efficiency and angular stability up to 30°.",
       "abstract": "",
       "links": {
