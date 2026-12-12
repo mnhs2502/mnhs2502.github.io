@@ -60,3 +60,7 @@ Run `python3 build.py`, then upload the `docs` folder (Netlify: drag it onto app
 ### Custom domain
 
 Add it in the Pages or Netlify settings. Nothing in the site depends on the address.
+
+## Immersive ambient background
+
+The site includes a lightweight canvas background with drifting signal nodes, faint network links, a low-amplitude waveform, and a slow scan sweep. It is decorative only, does not track pointer movement, pauses when the tab is hidden, and respects `prefers-reduced-motion`. The canvas is shared across pages through the common site shell.

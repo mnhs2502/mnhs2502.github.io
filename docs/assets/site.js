@@ -5,6 +5,85 @@
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var redrawMap = null;
 
+  /* ambient engineering field: slow signal traces, drifting nodes and scan lines */
+  (function ambientField() {
+    var field = $('#ambientField');
+    if (!field || !field.getContext) return;
+    var g = field.getContext('2d');
+    if (!g) return;
+    var w = 0, h = 0, dpr = 1, phase = 0, raf = 0, nodes = [];
+    var palette = function (name, fallback) {
+      return getComputedStyle(root).getPropertyValue(name).trim() || fallback;
+    };
+    var resize = function () {
+      w = Math.max(1, window.innerWidth); h = Math.max(1, window.innerHeight);
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      field.width = Math.round(w * dpr); field.height = Math.round(h * dpr);
+      field.style.width = w + 'px'; field.style.height = h + 'px';
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      var count = Math.max(18, Math.min(54, Math.round(w * h / 26000)));
+      nodes = [];
+      for (var i = 0; i < count; i++) nodes.push({
+        x: Math.random() * w, y: Math.random() * h,
+        vx: (Math.random() - .5) * .12, vy: (Math.random() - .5) * .09,
+        r: .7 + Math.random() * 1.3, p: Math.random() * Math.PI * 2
+      });
+      paint();
+    };
+    var paint = function () {
+      var accent = palette('--accent', '#4fe0f0');
+      var amber = palette('--amber', '#ffb648');
+      g.clearRect(0, 0, w, h);
+      /* faint coordinate grid */
+      g.save(); g.lineWidth = 1; g.strokeStyle = 'rgba(83,178,195,.055)';
+      for (var x = 36; x < w; x += 72) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); }
+      for (var y = 32; y < h; y += 72) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
+      g.restore();
+      /* low-amplitude instrument wave across the lower field */
+      g.save(); g.lineWidth = 1.15; g.strokeStyle = 'rgba(79,224,240,.18)'; g.beginPath();
+      for (var xx = 0; xx <= w; xx += 4) {
+        var yy = h * .72 + Math.sin(xx * .008 + phase * .65) * 15 + Math.sin(xx * .021 - phase * .4) * 4;
+        if (xx === 0) g.moveTo(xx, yy); else g.lineTo(xx, yy);
+      }
+      g.stroke(); g.restore();
+      /* drifting nodes and short-range links */
+      for (var i = 0; i < nodes.length; i++) {
+        var n = nodes[i];
+        if (!reduce) { n.x += n.vx; n.y += n.vy; }
+        if (n.x < -10) n.x = w + 10; if (n.x > w + 10) n.x = -10;
+        if (n.y < -10) n.y = h + 10; if (n.y > h + 10) n.y = -10;
+        for (var j = i + 1; j < nodes.length; j++) {
+          var m = nodes[j], dx = n.x - m.x, dy = n.y - m.y, dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < 145) {
+            g.strokeStyle = 'rgba(79,190,211,' + ((1 - dist / 145) * .12) + ')';
+            g.lineWidth = .7; g.beginPath(); g.moveTo(n.x, n.y); g.lineTo(m.x, m.y); g.stroke();
+          }
+        }
+        g.fillStyle = i % 7 === 0 ? amber : accent;
+        g.globalAlpha = .22 + .18 * (1 + Math.sin(phase + n.p)) / 2;
+        g.beginPath(); g.arc(n.x, n.y, n.r, 0, Math.PI * 2); g.fill();
+      }
+      g.globalAlpha = 1;
+      /* occasional vertical sweep: instrument scan, not a distracting flash */
+      var sx = (phase * 24) % (w + 180) - 90;
+      var grad = g.createLinearGradient(sx - 48, 0, sx + 48, 0);
+      grad.addColorStop(0, 'rgba(79,224,240,0)');
+      grad.addColorStop(.5, 'rgba(79,224,240,.035)');
+      grad.addColorStop(1, 'rgba(79,224,240,0)');
+      g.fillStyle = grad; g.fillRect(sx - 48, 0, 96, h);
+    };
+    var loop = function () {
+      if (document.hidden) { raf = 0; return; }
+      phase += .006; paint(); raf = window.requestAnimationFrame(loop);
+    };
+    var start = function () { if (!reduce && !raf && !document.hidden) raf = window.requestAnimationFrame(loop); };
+    var stop = function () { if (raf) window.cancelAnimationFrame(raf); raf = 0; };
+    window.addEventListener('resize', resize, { passive: true });
+    document.addEventListener('visibilitychange', function () { if (document.hidden) stop(); else start(); });
+    resize();
+    if (reduce) { phase = 0; paint(); } else start();
+  })();
+
   /* theme toggle */
   var themeBtn = $('#themeBtn');
   if (themeBtn) themeBtn.addEventListener('click', function () {
