@@ -530,12 +530,6 @@
         "detail": "Supervised by Prof. A.K.M. Baki. Coursework: Advanced Microwave and RF Engineering (EEE 6703), Digital Satellite Communication (EEE 6724), Advanced Optical Fibre Communication (EEE 6702), Compound Semiconductor Devices (EEE 6301), E & M Properties of Materials (EEE 6341) and Environmental Impact of Generation of Electrical Energy (EEE 6513)."
       },
       {
-        "title": "Certificate in Analog VLSI Circuit and Layout Design",
-        "place": "BRAC University",
-        "period": "16 weeks, 2026",
-        "detail": "Schematic design, gm/ID characterization, custom layout, DRC/LVS physical verification in Calibre, and GDSII tapeout flow."
-      },
-      {
         "title": "BSc in Electrical and Electronic Engineering",
         "place": "Ahsanullah University of Science and Technology (AUST), Dhaka",
         "period": "Dec 2024",
@@ -554,6 +548,13 @@
         "detail": ""
       }
     ],
+     "Training": [
+      {
+        "title": "Certificate in Analog VLSI Circuit and Layout Design",
+        "place": "BRAC University",
+        "period": "16 weeks, 2026",
+        "detail": "Schematic design, gm/ID characterization, custom layout, DRC/LVS physical verification in Calibre, and GDSII tapeout flow."
+      },
     "tools": [
       {
         "domain": "Simulation & Modeling",
@@ -567,7 +568,7 @@
       },
       {
         "domain": "Programming & Markup Languages",
-        "name": "C, C++, Python, MATLAB, R, Wolfram Language, LaTeX",
+        "name": "C, C++, Python, MATLAB, R, Wolfram Language, LaTeX, TCL, SKILL",
         "used_in": "Numerical scripting, data/channel analysis, mathematical derivations, IEEE papers, and technical reports"
       },
       {
@@ -625,17 +626,10 @@
       "Compound Semiconductor Devices (MSc)",
       "E & M Properties of Materials (MSc)",
       "Environmental Impact of Generation of Electrical Energy (MSc)",
-      "Analog VLSI Circuit and Layout Design (certificate)",
       "Mobile Cellular Communication",
-      "Digital Signal Processing",
       "Microwave Engineering",
-      "Microprocessor, Interfacing and System Design",
       "Electromagnetics",
-      "Solid State Devices",
-      "Control Systems I",
       "Power Electronics",
-      "Power Systems I & II",
-      "Numerical Techniques Lab"
     ],
     "memberships": [
       "Member, IEEE Signal Processing Society and IEEE Communications Society, AUST Student Branch",
