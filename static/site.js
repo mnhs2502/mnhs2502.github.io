@@ -5,83 +5,148 @@
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var redrawMap = null;
 
-  /* ambient engineering field: slow signal traces, drifting nodes and scan lines */
+  /* Persistent scientific ambience: antenna radiation, multipath, FSO and analog circuit. */
   (function ambientField() {
     var field = $('#ambientField');
     if (!field || !field.getContext) return;
     var g = field.getContext('2d');
     if (!g) return;
-    var w = 0, h = 0, dpr = 1, phase = 0, raf = 0, nodes = [];
-    var palette = function (name, fallback) {
-      return getComputedStyle(root).getPropertyValue(name).trim() || fallback;
+    var w = 0, h = 0, dpr = 1, phase = 0, raf = 0;
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var dark = function () { return root.getAttribute('data-theme') !== 'light'; };
+    var colors = function () {
+      return dark()
+        ? { cyan:'#42d9ec', blue:'#4b9dff', amber:'#ffb648', ink:'rgba(117,190,207,.68)', grid:'rgba(84,177,194,.13)' }
+        : { cyan:'#087f96', blue:'#2868b5', amber:'#a96508', ink:'rgba(37,104,119,.58)', grid:'rgba(35,116,133,.16)' };
     };
-    var resize = function () {
-      w = Math.max(1, window.innerWidth); h = Math.max(1, window.innerHeight);
-      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      field.width = Math.round(w * dpr); field.height = Math.round(h * dpr);
-      field.style.width = w + 'px'; field.style.height = h + 'px';
-      g.setTransform(dpr, 0, 0, dpr, 0, 0);
-      var count = Math.max(18, Math.min(54, Math.round(w * h / 26000)));
-      nodes = [];
-      for (var i = 0; i < count; i++) nodes.push({
-        x: Math.random() * w, y: Math.random() * h,
-        vx: (Math.random() - .5) * .20, vy: (Math.random() - .5) * .15,
-        r: .7 + Math.random() * 1.3, p: Math.random() * Math.PI * 2
-      });
-      paint();
-    };
-    var paint = function () {
-      var accent = palette('--accent', '#4fe0f0');
-      var amber = palette('--amber', '#ffb648');
-      g.clearRect(0, 0, w, h);
-      /* faint coordinate grid */
-      g.save(); g.lineWidth = 1; g.strokeStyle = 'rgba(83,178,195,.12)';
-      for (var x = 36; x < w; x += 72) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); }
-      for (var y = 32; y < h; y += 72) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
+    function line(x1,y1,x2,y2,color,width,dash) {
+      g.beginPath(); g.setLineDash(dash || []); g.strokeStyle=color; g.lineWidth=width || 1;
+      g.moveTo(x1,y1); g.lineTo(x2,y2); g.stroke(); g.setLineDash([]);
+    }
+    function dot(x,y,r,color,glow) {
+      g.beginPath(); g.arc(x,y,r,0,Math.PI*2); g.fillStyle=color;
+      if (glow) { g.shadowBlur=glow; g.shadowColor=color; }
+      g.fill(); g.shadowBlur=0;
+    }
+    function label(txt,x,y,color) {
+      g.font='10px "Space Mono", monospace'; g.fillStyle=color; g.fillText(txt,x,y);
+    }
+    function antenna(c, t, mobile) {
+      var x=w*(mobile?.15:.13), y=h*(mobile?.22:.25), s=Math.min(w,h)*.20;
+      g.save(); g.globalAlpha=.62;
+      // Mast, driven element and reflector directors.
+      line(x,y-s*.55,x,y+s*.55,c.ink,1.5);
+      line(x-s*.10,y-s*.55,x+s*.10,y-s*.55,c.ink,1.2);
+      for(var k=-2;k<=2;k++) line(x+s*.12,y+k*s*.15,x+s*.34,y+k*s*.15,c.cyan,1.25);
+      line(x-s*.12,y-s*.42,x-s*.12,y+s*.42,c.amber,1.3);
+      // Expanding radiation wavefronts and animated beam envelope.
+      for(var r=0;r<4;r++) {
+        var radius=s*(.28+r*.20)+Math.sin(t*1.1-r*.5)*s*.025;
+        g.beginPath(); g.arc(x+s*.04,y,radius,-.92,.92);
+        g.strokeStyle=r%2?c.blue:c.cyan; g.lineWidth=1.15; g.stroke();
+      }
+      g.beginPath(); g.moveTo(x+s*.12,y); g.lineTo(x+s*1.10,y-s*.43); g.lineTo(x+s*1.10,y+s*.43); g.closePath();
+      g.fillStyle='rgba(66,217,236,.055)'; g.fill();
+      var px=x+s*(.20+((t*.20)%1)*.83), py=y+Math.sin(t*2)*s*.24;
+      dot(px,py,2.2,c.amber,8);
+      label('ARRAY / RADIATION',x-s*.22,y+s*.78,c.ink);
       g.restore();
-      /* low-amplitude instrument wave across the lower field */
-      g.save(); g.lineWidth = 1.15; g.strokeStyle = 'rgba(79,224,240,.38)'; g.beginPath();
-      for (var xx = 0; xx <= w; xx += 4) {
-        var yy = h * .72 + Math.sin(xx * .008 + phase * .65) * 15 + Math.sin(xx * .021 - phase * .4) * 4;
-        if (xx === 0) g.moveTo(xx, yy); else g.lineTo(xx, yy);
+    }
+    function multipath(c,t,mobile) {
+      var x=w*(mobile?.78:.79), y=h*(mobile?.24:.25), s=Math.min(w,h)*.17;
+      g.save(); g.globalAlpha=.58;
+      // TX/RX towers with two reflecting surfaces.
+      line(x-s,y+s*.55,x-s,y-s*.35,c.ink,1.4); line(x-s-s*.08,y-s*.35,x-s+s*.08,y-s*.35,c.ink,1.2);
+      line(x+s,y+s*.55,x+s,y-s*.35,c.ink,1.4); line(x+s-s*.08,y-s*.35,x+s+s*.08,y-s*.35,c.ink,1.2);
+      line(x-s*.25,y-s*.12,x+s*.05,y-s*.48,c.amber,2.2); line(x+s*.05,y-s*.48,x+s*.28,y-s*.12,c.amber,2.2);
+      line(x-s*.25,y+s*.28,x+s*.05,y-s*.08,c.blue,2.2); line(x+s*.05,y-s*.08,x+s*.28,y+s*.28,c.blue,2.2);
+      var paths=[[[x-s,y],[x-s*.15,y-s*.32],[x+s,y]],[[x-s,y],[x+s*.05,y-s*.48],[x+s,y]],[[x-s,y],[x+s*.05,y-s*.08],[x+s,y]]];
+      paths.forEach(function(p,i){
+        line(p[0][0],p[0][1],p[1][0],p[1][1],i===1?c.amber:c.cyan,1.15,[3,5]);
+        line(p[1][0],p[1][1],p[2][0],p[2][1],i===1?c.amber:c.cyan,1.15,[3,5]);
+        var q=(t*(.22+i*.035)+i*.31)%1, ax,ay;
+        if(q<.5){var f=q*2;ax=p[0][0]+(p[1][0]-p[0][0])*f;ay=p[0][1]+(p[1][1]-p[0][1])*f;}
+        else {var f=(q-.5)*2;ax=p[1][0]+(p[2][0]-p[1][0])*f;ay=p[1][1]+(p[2][1]-p[1][1])*f;}
+        dot(ax,ay,2,c.amber,7);
+      });
+      label('NLOS / MULTIPATH',x-s,y+s*.78,c.ink);
+      g.restore();
+    }
+    function optical(c,t,mobile) {
+      var x=w*(mobile?.18:.18), y=h*(mobile?.78:.79), s=Math.min(w,h)*.16;
+      g.save(); g.globalAlpha=.63;
+      // Laser source, beam cone, atmospheric scatter and receiver.
+      g.strokeStyle=c.blue; g.lineWidth=1; g.beginPath(); g.moveTo(x-s*.9,y-s*.18); g.lineTo(x+s*1.55,y-s*.18); g.lineTo(x+s*1.55,y+s*.18); g.lineTo(x-s*.9,y+s*.18); g.closePath(); g.stroke();
+      g.fillStyle='rgba(75,157,255,.08)'; g.fill();
+      g.fillStyle=c.ink; g.fillRect(x-s,y-s*.27,s*.20,s*.54);
+      g.fillStyle=c.amber; g.fillRect(x+s*1.48,y-s*.32,s*.14,s*.64);
+      line(x-s*.8,y,x+s*1.5,y,c.cyan,1.5);
+      for(var i=0;i<7;i++) {
+        var q=(i/7+t*.18)%1, px=x-s*.75+q*s*2.2;
+        dot(px,y+Math.sin(t*2+i*1.7)*s*.12,1.5,i%3===0?c.amber:c.cyan,5);
       }
-      g.stroke(); g.restore();
-      /* drifting nodes and short-range links */
-      for (var i = 0; i < nodes.length; i++) {
-        var n = nodes[i];
-        if (!reduce) { n.x += n.vx; n.y += n.vy; }
-        if (n.x < -10) n.x = w + 10; if (n.x > w + 10) n.x = -10;
-        if (n.y < -10) n.y = h + 10; if (n.y > h + 10) n.y = -10;
-        for (var j = i + 1; j < nodes.length; j++) {
-          var m = nodes[j], dx = n.x - m.x, dy = n.y - m.y, dist = Math.sqrt(dx * dx + dy * dy);
-          if (dist < 145) {
-            g.strokeStyle = 'rgba(79,190,211,' + ((1 - dist / 145) * .24) + ')';
-            g.lineWidth = .7; g.beginPath(); g.moveTo(n.x, n.y); g.lineTo(m.x, m.y); g.stroke();
-          }
-        }
-        g.fillStyle = i % 7 === 0 ? amber : accent;
-        g.globalAlpha = .42 + .30 * (1 + Math.sin(phase + n.p)) / 2;
-        g.beginPath(); g.arc(n.x, n.y, n.r, 0, Math.PI * 2); g.fill();
+      label('FSO / LASER LINK',x-s,y+s*.65,c.ink);
+      g.restore();
+    }
+    function analog(c,t,mobile) {
+      var x=w*(mobile?.77:.78), y=h*(mobile?.78:.78), s=Math.min(w,h)*.15;
+      g.save(); g.globalAlpha=.62;
+      // Op-amp triangle and feedback loop.
+      g.beginPath(); g.moveTo(x-s*.38,y-s*.48); g.lineTo(x-s*.38,y+s*.48); g.lineTo(x+s*.48,y); g.closePath();
+      g.strokeStyle=c.cyan; g.lineWidth=1.5; g.stroke();
+      label('+',x-s*.29,y+s*.25,c.ink); label('−',x-s*.29,y-s*.17,c.ink);
+      line(x-s*.9,y+s*.23,x-s*.38,y+s*.23,c.ink,1.2); line(x+s*.48,y,x+s*.9,y,c.amber,1.5);
+      line(x+s*.9,y,x+s*.9,y-s*.70,c.amber,1.2); line(x+s*.9,y-s*.70,x-s*.12,y-s*.70,c.amber,1.2);
+      line(x-s*.12,y-s*.70,x-s*.12,y-s*.18,c.amber,1.2);
+      // Resistor zig-zag on feedback path.
+      g.beginPath(); g.moveTo(x+s*.28,y-s*.70);
+      for(var i=0;i<6;i++) g.lineTo(x+s*.28+(i+1)*s*.065,y-s*.70+(i%2? -s*.06:s*.06));
+      g.strokeStyle=c.amber; g.stroke();
+      // Output waveform.
+      var ox=x+s*.93, oy=y+s*.05;
+      g.beginPath(); for(var j=0;j<=90;j++){var xx=ox+j*s*.012, yy=oy+Math.sin(j*.19-t*2.2)*s*.16; if(j===0)g.moveTo(xx,yy);else g.lineTo(xx,yy);}
+      g.strokeStyle=c.blue; g.lineWidth=1.35; g.stroke();
+      dot(x-s*.9,y+s*.23,2,c.cyan,6); dot(x+s*.9,y,2,c.amber,6);
+      label('ANALOG / FEEDBACK',x-s*.55,y+s*.78,c.ink);
+      g.restore();
+    }
+    function spectrum(c,t) {
+      var x=w*.48,y=h*.16, ww=Math.min(w*.23,250), hh=44;
+      g.save(); g.globalAlpha=.48;
+      line(x,y+hh,x+ww,y+hh,c.ink,1); line(x,y,x,y+hh,c.ink,1);
+      for(var i=0;i<5;i++) line(x+i*ww/4,y,x+i*ww/4,y+hh,c.grid,.8,[2,4]);
+      g.beginPath();
+      for(var k=0;k<=100;k++){
+        var f=k/100, peak=Math.exp(-Math.pow((f-(.47+.025*Math.sin(t*.7)))/.055,2));
+        var v=.08+peak*.78+.10*Math.exp(-Math.pow((f-.78)/.035,2));
+        var py=y+hh*(1-v); if(k===0)g.moveTo(x+f*ww,py);else g.lineTo(x+f*ww,py);
       }
-      g.globalAlpha = 1;
-      /* occasional vertical sweep: instrument scan, not a distracting flash */
-      var sx = (phase * 24) % (w + 180) - 90;
-      var grad = g.createLinearGradient(sx - 48, 0, sx + 48, 0);
-      grad.addColorStop(0, 'rgba(79,224,240,0)');
-      grad.addColorStop(.5, 'rgba(79,224,240,.12)');
-      grad.addColorStop(1, 'rgba(79,224,240,0)');
-      g.fillStyle = grad; g.fillRect(sx - 48, 0, 96, h);
-    };
-    var loop = function () {
-      if (document.hidden) { raf = 0; return; }
-      phase += .014; paint(); raf = window.requestAnimationFrame(loop);
-    };
-    var start = function () { if (!reduce && !raf && !document.hidden) raf = window.requestAnimationFrame(loop); };
-    var stop = function () { if (raf) window.cancelAnimationFrame(raf); raf = 0; };
-    window.addEventListener('resize', resize, { passive: true });
-    document.addEventListener('visibilitychange', function () { if (document.hidden) stop(); else start(); });
-    resize();
-    if (reduce) { phase = 0; paint(); } else start();
+      g.strokeStyle=c.amber;g.lineWidth=1.4;g.stroke();
+      label('SPECTRUM / MHz',x,y-7,c.ink);
+      g.restore();
+    }
+    function paint() {
+      var c=colors(); g.clearRect(0,0,w,h);
+      // Delicate engineering grid, visible but subordinate to page content.
+      g.save(); g.strokeStyle=c.grid; g.lineWidth=1;
+      var step=w<650?42:64;
+      for(var x=step;x<w;x+=step){g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke();}
+      for(var y=step;y<h;y+=step){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke();}
+      g.restore();
+      var mobile=w<650;
+      antenna(c,phase,mobile); multipath(c,phase,mobile); optical(c,phase,mobile); analog(c,phase,mobile); spectrum(c,phase);
+      // A slow, narrow scan beam adds motion without flashing.
+      var sx=(phase*15)%(w+180)-90, grad=g.createLinearGradient(sx-32,0,sx+32,0);
+      grad.addColorStop(0,'rgba(66,217,236,0)');grad.addColorStop(.5,dark()?'rgba(66,217,236,.10)':'rgba(8,127,150,.075)');grad.addColorStop(1,'rgba(66,217,236,0)');
+      g.fillStyle=grad;g.fillRect(sx-32,0,64,h);
+    }
+    function resize(){w=Math.max(1,innerWidth);h=Math.max(1,innerHeight);dpr=Math.min(devicePixelRatio||1,1.35);field.width=Math.round(w*dpr);field.height=Math.round(h*dpr);field.style.width=w+'px';field.style.height=h+'px';g.setTransform(dpr,0,0,dpr,0,0);paint();}
+    function loop(){if(document.hidden){raf=0;return;}phase+=.018;paint();raf=requestAnimationFrame(loop);}
+    function start(){if(!reduce&&!raf&&!document.hidden)raf=requestAnimationFrame(loop);}
+    function stop(){if(raf)cancelAnimationFrame(raf);raf=0;}
+    addEventListener('resize',resize,{passive:true});
+    document.addEventListener('visibilitychange',function(){if(document.hidden)stop();else start();});
+    resize(); if(!reduce)start();
   })();
 
   /* theme toggle */

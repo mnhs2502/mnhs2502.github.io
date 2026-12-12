@@ -455,3 +455,27 @@ body > :not(#ambientField) { position: relative; z-index: 1; }
 @media (prefers-reduced-motion: reduce) {
   #ambientField { opacity:.42; }
 }
+
+/* V4: recognisable animated research scenes, not abstract particles. */
+#ambientField {
+  opacity: .96 !important;
+  mix-blend-mode: screen;
+  filter: drop-shadow(0 0 2px rgba(66,217,236,.10));
+}
+.panel, .readout, .scope-wrap, .map-wrap, .tile, .thumb {
+  background-color: color-mix(in srgb, var(--panel) 79%, transparent);
+}
+.panel-head { background-color: color-mix(in srgb, var(--panel-hi) 86%, transparent); }
+:root[data-theme="light"] #ambientField { opacity: .72 !important; mix-blend-mode: multiply; }
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) #ambientField { opacity: .72 !important; mix-blend-mode: multiply; }
+}
+@media (max-width: 640px) {
+  #ambientField { opacity: .82 !important; }
+  .panel, .readout, .scope-wrap, .map-wrap, .tile, .thumb {
+    background-color: color-mix(in srgb, var(--panel) 83%, transparent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #ambientField { opacity: .96 !important; }
+}
