@@ -25,7 +25,7 @@
       nodes = [];
       for (var i = 0; i < count; i++) nodes.push({
         x: Math.random() * w, y: Math.random() * h,
-        vx: (Math.random() - .5) * .12, vy: (Math.random() - .5) * .09,
+        vx: (Math.random() - .5) * .20, vy: (Math.random() - .5) * .15,
         r: .7 + Math.random() * 1.3, p: Math.random() * Math.PI * 2
       });
       paint();
@@ -35,12 +35,12 @@
       var amber = palette('--amber', '#ffb648');
       g.clearRect(0, 0, w, h);
       /* faint coordinate grid */
-      g.save(); g.lineWidth = 1; g.strokeStyle = 'rgba(83,178,195,.055)';
+      g.save(); g.lineWidth = 1; g.strokeStyle = 'rgba(83,178,195,.12)';
       for (var x = 36; x < w; x += 72) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); }
       for (var y = 32; y < h; y += 72) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
       g.restore();
       /* low-amplitude instrument wave across the lower field */
-      g.save(); g.lineWidth = 1.15; g.strokeStyle = 'rgba(79,224,240,.18)'; g.beginPath();
+      g.save(); g.lineWidth = 1.15; g.strokeStyle = 'rgba(79,224,240,.38)'; g.beginPath();
       for (var xx = 0; xx <= w; xx += 4) {
         var yy = h * .72 + Math.sin(xx * .008 + phase * .65) * 15 + Math.sin(xx * .021 - phase * .4) * 4;
         if (xx === 0) g.moveTo(xx, yy); else g.lineTo(xx, yy);
@@ -55,12 +55,12 @@
         for (var j = i + 1; j < nodes.length; j++) {
           var m = nodes[j], dx = n.x - m.x, dy = n.y - m.y, dist = Math.sqrt(dx * dx + dy * dy);
           if (dist < 145) {
-            g.strokeStyle = 'rgba(79,190,211,' + ((1 - dist / 145) * .12) + ')';
+            g.strokeStyle = 'rgba(79,190,211,' + ((1 - dist / 145) * .24) + ')';
             g.lineWidth = .7; g.beginPath(); g.moveTo(n.x, n.y); g.lineTo(m.x, m.y); g.stroke();
           }
         }
         g.fillStyle = i % 7 === 0 ? amber : accent;
-        g.globalAlpha = .22 + .18 * (1 + Math.sin(phase + n.p)) / 2;
+        g.globalAlpha = .42 + .30 * (1 + Math.sin(phase + n.p)) / 2;
         g.beginPath(); g.arc(n.x, n.y, n.r, 0, Math.PI * 2); g.fill();
       }
       g.globalAlpha = 1;
@@ -68,13 +68,13 @@
       var sx = (phase * 24) % (w + 180) - 90;
       var grad = g.createLinearGradient(sx - 48, 0, sx + 48, 0);
       grad.addColorStop(0, 'rgba(79,224,240,0)');
-      grad.addColorStop(.5, 'rgba(79,224,240,.035)');
+      grad.addColorStop(.5, 'rgba(79,224,240,.12)');
       grad.addColorStop(1, 'rgba(79,224,240,0)');
       g.fillStyle = grad; g.fillRect(sx - 48, 0, 96, h);
     };
     var loop = function () {
       if (document.hidden) { raf = 0; return; }
-      phase += .006; paint(); raf = window.requestAnimationFrame(loop);
+      phase += .014; paint(); raf = window.requestAnimationFrame(loop);
     };
     var start = function () { if (!reduce && !raf && !document.hidden) raf = window.requestAnimationFrame(loop); };
     var stop = function () { if (raf) window.cancelAnimationFrame(raf); raf = 0; };

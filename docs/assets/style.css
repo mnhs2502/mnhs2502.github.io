@@ -404,7 +404,7 @@ body {
 }
 #ambientField {
   position: fixed; inset: 0; width: 100%; height: 100%;
-  z-index: 0; pointer-events: none; opacity: .58;
+  z-index: 0; pointer-events: none; opacity: .86;
   mix-blend-mode: screen;
 }
 body > :not(#ambientField) { position: relative; z-index: 1; }
@@ -434,14 +434,24 @@ body > :not(#ambientField) { position: relative; z-index: 1; }
 .readout .rv { text-shadow: 0 0 16px rgba(255, 182, 72, .12); }
 .site-foot { border-top-color: rgba(79, 190, 211, .22); }
 @media (max-width: 640px) {
-  #ambientField { opacity: .34; }
+  #ambientField { opacity: .62; }
   .panel, .readout, .scope-wrap, .map-wrap, .tile, .thumb { backdrop-filter: blur(5px); }
 }
 @media (prefers-reduced-motion: reduce) {
-  #ambientField { opacity: .16; }
+  #ambientField { opacity: .42; }
   html { scroll-behavior: auto; }
 }
 @media (prefers-color-scheme: light) {
-  :root:not([data-theme="dark"]) #ambientField { opacity: .13; mix-blend-mode: multiply; }
+  :root:not([data-theme="dark"]) #ambientField { opacity: .46; mix-blend-mode: multiply; }
 }
-:root[data-theme="light"] #ambientField { opacity: .13; mix-blend-mode: multiply; }
+:root[data-theme="light"] #ambientField { opacity: .46; mix-blend-mode: multiply; }
+
+
+/* Visibility correction: make the ambient research layer perceptible on phones too. */
+#ambientField { display:block; visibility:visible; }
+@media (max-width: 640px) {
+  #ambientField { opacity:.68; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #ambientField { opacity:.42; }
+}
