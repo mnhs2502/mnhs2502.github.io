@@ -379,3 +379,14 @@ td.num { font-family: var(--font-metric); color: var(--amber); font-size: 1.15em
 .sec-title:hover::after { background: var(--accent); animation: wavemove 1.2s linear infinite; }
 @keyframes wavemove { to { -webkit-mask-position: 24px 50%; mask-position: 24px 50%; } }
 @media (prefers-reduced-motion: reduce) { .sec-title:hover::after { animation: none; } .boot { display: none; } }
+
+/* Lab page */
+.lab-fig { display: grid; gap: 10px; min-width: 0; }
+.lab-ctl { margin: 0; }
+.lab-cap { margin: 0; min-height: 3.2em; font: 13px/1.5 var(--font-mono); color: var(--muted); overflow-wrap: anywhere; }
+.lab-jump { margin-top: 14px; }
+.lab-jump a { text-decoration: none; }
+.btn[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+.nav a, .nav-links a { white-space: nowrap; }

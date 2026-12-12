@@ -197,7 +197,7 @@ BG_STRENGTH = DESIGN.get("background_strength", "normal")
 if BG_STRENGTH not in ("subtle", "normal", "bold"):
     warn("design.background_strength must be subtle, normal or bold; using normal")
     BG_STRENGTH = "normal"
-BG_BY_PAGE = {"home": "array", "research": "waves", "publications": "beam", "projects": "circuit",
+BG_BY_PAGE = {"home": "array", "research": "waves", "lab": "beam", "publications": "beam", "projects": "circuit",
               "documents": "circuit", "cv": "array", "writing": "waves", "contact": "waves"}
 GLASS = bool(DESIGN.get("glass", True))
 BOOT = bool(DESIGN.get("boot", True))
@@ -484,7 +484,7 @@ def get_docs():
 
 
 # ---------------------------------------------------------------- layout
-NAV = [("home", "index.html", "Home"), ("research", "research.html", "Research"),
+NAV = [("home", "index.html", "Home"), ("research", "research.html", "Research"), ("lab", "lab.html", "Lab"),
        ("publications", "publications.html", "Papers"), ("projects", "projects.html", "Projects"),
        ("documents", "documents.html", "Reports"), ("cv", "cv.html", "CV"),
        ("writing", "blog/index.html", "Writing"),
@@ -553,6 +553,7 @@ def chrome_bottom(root):
 </footer>
 {BG_SCRIPT}<script src="{root}assets/site.js"></script>
 <script src="{root}assets/extras.js"></script>
+<script src="{root}assets/lab.js"></script>
 </body>
 </html>
 """
@@ -801,12 +802,63 @@ def page_research():
     body = f"""<div class="page-pad"><h1 class="page-title">Research</h1>
 <p class="lede">Five areas that meet at the receiver front end: antennas, channels, optical links, RF circuits and analog circuits.</p></div>
 {panel("Link bench", bench, meta="wavelength · path loss", led="info")}
-{panel("Beam steering bench", RIS_HTML, meta="metasurface array", led="info")}
-{panel("Smith chart bench", SMITH_HTML, meta="impedance match", led="info")}
+<p class="fine" style="margin:0 0 18px">More to try: beam steering, Smith chart, spectrum analyzer, an LDO schematic, a receiver chain and a free-space optical link are on the <a href="lab.html">Lab page</a>.</p>
 {sec_title("Areas")}
 <div class="stack">{blocks}</div>"""
     write("research.html", "research", "Research | " + SITE["name"],
           "Research areas: antennas and metasurfaces, wireless channels, free-space optics, RFIC and analog IC design.", body)
+
+
+def fig(cid, w, h, label, cap_id, extra=""):
+    return (f'<div class="lab-fig"><div class="scope-wrap"><canvas id="{cid}" data-lab="1" role="img" aria-label="{esc(label)}" '
+            f'style="aspect-ratio:{w}/{h}"></canvas></div>{extra}<p class="lab-cap" id="{cap_id}" aria-live="polite"></p></div>')
+
+
+def page_lab():
+    sp_btns = "".join(f'<button class="btn small" type="button" data-sp="{k}" aria-pressed="true">{k} GHz</button>' for k in (24, 28, 60, 100))
+    sp_btns += '<button class="btn small" type="button" data-sp="hold" aria-pressed="false">Max hold</button>'
+    spectrum = fig("spCv", 160, 80, "Spectrum analyzer trace with carriers at 24, 28, 60 and 100 GHz", "spCap",
+                   f'<div class="presets lab-ctl">{sp_btns}</div>')
+    ldo = fig("ldoSchCv", 192, 108, "Schematic of a low-dropout regulator with moving current", "ldoSchCap",
+              '<div class="presets lab-ctl"><button class="btn small" type="button" data-ldo="0.2" aria-pressed="false">Light load</button>'
+              '<button class="btn small" type="button" data-ldo="0.5" aria-pressed="true">Medium load</button>'
+              '<button class="btn small" type="button" data-ldo="0.9" aria-pressed="false">Heavy load</button>'
+              '<button class="btn small" type="button" data-ldo="pulse" aria-pressed="false">Load pulse</button></div>')
+    rx = fig("rxCv", 192, 84, "Receiver chain: antenna, LNA, mixer, filter and ADC", "rxCap",
+             '<div class="presets lab-ctl"><button class="btn small" type="button" data-rx="lna" aria-pressed="true">LNA on</button>'
+             '<button class="btn small" type="button" data-rx="lo" aria-pressed="true">Oscillator on</button></div>')
+    fso = fig("fsoCv", 192, 96, "Free-space optical link between two buildings", "fsoCap",
+              '<div class="presets lab-ctl"><button class="btn small" type="button" data-fso="clear" aria-pressed="true">Clear</button>'
+              '<button class="btn small" type="button" data-fso="fog" aria-pressed="false">Fog</button>'
+              '<button class="btn small" type="button" data-fso="rain" aria-pressed="false">Rain</button>'
+              '<button class="btn small" type="button" data-fso="turb" aria-pressed="false">Turbulence</button></div>'
+              '<div class="ctl" style="margin-top:12px"><label for="fsoTilt">Transmitter tilt <b id="fsoTiltOut">0°</b></label>'
+              '<input id="fsoTilt" type="range" min="-8" max="8" step="1" value="0"></div>')
+    jump = ('<ul class="chips lab-jump"><li><a href="#antennas">Antennas</a></li><li><a href="#rf">RF and RFIC</a></li>'
+            '<li><a href="#analog">Analog</a></li><li><a href="#optical">Optical</a></li></ul>')
+    body = f"""<div class="page-pad"><h1 class="page-title">Lab</h1>
+<p class="lede">Small benches you can play with. Drag, click and switch things on and off. The calculators are real equations; the pictures are illustrations of how the circuits behave.</p>{jump}</div>
+{sec_title("Antennas", "metasurface and matching")}
+<div class="stack" id="antennas">
+{panel("Beam steering bench", RIS_HTML, meta="metasurface array", led="info")}
+{panel("Smith chart bench", SMITH_HTML, meta="impedance match", led="info")}
+</div>
+{sec_title("RF and RFIC", "spectrum and receiver")}
+<div class="stack" id="rf">
+{panel("Spectrum analyzer", spectrum, meta="carriers · marker", led="info")}
+{panel("Receiver chain", rx, meta="antenna to bits", led="info")}
+</div>
+{sec_title("Analog", "regulator")}
+<div class="stack" id="analog">
+{panel("LDO schematic", ldo, meta="hover the parts", led="info")}
+<p class="fine">For the equations behind load regulation, open the <a href="blog/load-regulation-pmos-ldo.html">LDO note</a>.</p>
+</div>
+{sec_title("Optical", "free-space link")}
+<div class="stack" id="optical">
+{panel("FSO link", fso, meta="weather · alignment", led="info")}
+</div>"""
+    write("lab.html", "lab", "Lab | " + SITE["name"],
+          "Interactive benches: beam steering, Smith chart, spectrum analyzer, LDO schematic, receiver chain and free-space optical link.", body)
 
 
 def page_publications():
@@ -1126,6 +1178,7 @@ def main():
     posts = load_posts()
     page_home(posts)
     page_research()
+    page_lab()
     page_publications()
     page_projects()
     for _p in PROJS:
