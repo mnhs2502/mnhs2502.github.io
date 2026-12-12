@@ -554,7 +554,7 @@
         "place": "BRAC University",
         "period": "16 weeks, 2026",
         "detail": "Schematic design, gm/ID characterization, custom layout, DRC/LVS physical verification in Calibre, and GDSII tapeout flow."
-      },
+      }
      ],
     "tools": [
       {
@@ -630,7 +630,7 @@
       "Mobile Cellular Communication",
       "Microwave Engineering",
       "Electromagnetics",
-      "Power Electronics",
+      "Power Electronics"
     ],
     "memberships": [
       "Member, IEEE Signal Processing Society and IEEE Communications Society, AUST Student Branch",
