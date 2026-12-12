@@ -1,4 +1,61 @@
 {
-  "_help": "PDFs placed in files/documents appear on the Reports page automatically. Use this file to add a title and details. Example entry: {\"file\": \"ldo-report.pdf\", \"title\": \"CMOS LDO design report\", \"type\": \"Course report\", \"course\": \"Analog IC Design\", \"year\": \"2026\", \"summary\": \"Short description.\"}",
-  "documents": []
+ "_help": "PDFs in files/documents appear on the Reports page. Entries here set the title and details.",
+ "documents": [
+  {
+   "file": "EEE6703-S-Parameters-Assignment.pdf",
+   "title": "Analysis of S–Parameters and Material Characterization",
+   "type": "Assignment",
+   "course": "EEE 6703: Advanced Microwave & RF Engineering",
+   "year": "November 2026",
+   "summary": "MATLAB analysis of an assigned terahertz S-parameter dataset (Dataset 07): resonance frequency, 3-dB bandwidth, quality factor, phase response and power balance."
+  },
+  {
+   "file": "EEE6301-ZnSe-ZnTe-Solar-Cell-Presentation.pdf",
+   "title": "Design and Performance Analysis of an n-ZnSe/p-ZnTe Heterojunction Solar Cell: A MATLAB-Based Simulation Study",
+   "type": "Presentation",
+   "course": "EEE 6301: Compound Semiconductor Devices",
+   "year": "November 2026",
+   "summary": "Slides on a closed-form MATLAB model of an n-ZnSe/p-ZnTe solar cell: device structure and assumptions, baseline design, and sweeps of thickness, doping, interface recombination and band offset."
+  },
+  {
+   "file": "EEE6513-OTEC-WtE-Assignment.pdf",
+   "title": "Ocean Thermal Energy Conversion (RES) & Waste-to-Energy Incineration (Non-RES)",
+   "type": "Assignment",
+   "course": "EEE 6513: Environmental Impact of Generation of Electrical Energy",
+   "year": "September 2026",
+   "summary": "Environmental and health impacts, mitigations, life cycle assessment, SWOT and comparative analysis of OTEC and municipal solid waste incineration."
+  },
+  {
+   "file": "EEE6513-OTEC-WtE-Presentation.pdf",
+   "title": "Environmental & Health Impacts of Power Generation",
+   "type": "Presentation",
+   "course": "EEE 6513: Environmental Impact of Generation of Electrical Energy",
+   "year": "September 2026",
+   "summary": "Slides for the assignment above: Ocean Thermal Energy Conversion (RES) and Waste-to-Energy Incineration (Non-RES)."
+  },
+  {
+   "file": "EEE6301-ZnSe-ZnTe-Heterojunction-Review.pdf",
+   "title": "ZnSe/ZnTe Heterojunctions: A Review of Band Alignment, Growth Techniques, and Device Applications",
+   "type": "Review paper",
+   "course": "EEE 6301: Compound Semiconductor Devices",
+   "year": "August 2026",
+   "summary": "Review of the type-II ZnSe/ZnTe heterojunction: crystal structure, band offsets, Tauc analysis, growth routes and device applications."
+  },
+  {
+   "file": "EEE6341-KBTO-Nanoparticles-Assignment.pdf",
+   "title": "Structural and Dielectric Characterization of Potassium Barium Titanate Nanoparticles for Advanced Device Applications",
+   "type": "Assignment",
+   "course": "EEE 6341: E & M Properties of Materials",
+   "year": "June 2026",
+   "summary": "Review of sol-gel potassium barium titanate nanoparticles doped with Ni, Sn and Bi: XRD structure, optical band gap and dielectric behaviour."
+  },
+  {
+   "file": "Analog-VLSI-LDO-Project-Report.pdf",
+   "title": "Analog VLSI Circuit and Layout Design",
+   "type": "Project report",
+   "course": "PMOS-pass LDO regulator, GPDK045",
+   "year": "2026",
+   "summary": "Design and simulation of a PMOS-pass low-dropout regulator in 45 nm CMOS with an NMOS-input OTA: load and line sweeps, loop gain, PSRR, transients, corners and temperature. Cadence Virtuoso and ADE Explorer."
+  }
+ ]
 }

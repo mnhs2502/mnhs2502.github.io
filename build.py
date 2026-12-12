@@ -197,7 +197,7 @@ BG_STRENGTH = DESIGN.get("background_strength", "normal")
 if BG_STRENGTH not in ("subtle", "normal", "bold"):
     warn("design.background_strength must be subtle, normal or bold; using normal")
     BG_STRENGTH = "normal"
-BG_BY_PAGE = {"home": "array", "research": "waves", "lab": "beam", "publications": "beam", "projects": "circuit",
+BG_BY_PAGE = {"home": "array", "about": "waves", "research": "waves", "lab": "beam", "publications": "beam", "projects": "circuit",
               "documents": "circuit", "cv": "array", "writing": "waves", "contact": "waves"}
 GLASS = bool(DESIGN.get("glass", True))
 BOOT = bool(DESIGN.get("boot", True))
@@ -485,7 +485,7 @@ def get_docs():
 
 
 # ---------------------------------------------------------------- layout
-NAV = [("home", "index.html", "Home"), ("research", "research.html", "Research"),
+NAV = [("home", "index.html", "Home"), ("about", "about.html", "About"), ("research", "research.html", "Research"),
        ("publications", "publications.html", "Papers"), ("projects", "projects.html", "Projects"),
        ("documents", "documents.html", "Reports"), ("cv", "cv.html", "CV"),
        ("writing", "blog/index.html", "Writing"),
@@ -828,6 +828,20 @@ def bench_grid():
             + cell("Receiver chain", rx) + cell("LDO schematic", ldo) + cell("FSO link", fso) + '</div>')
 
 
+def page_about():
+    path = os.path.join(ROOT, "content", "story.md")
+    if not os.path.exists(path):
+        return
+    html = markdown(open(path, encoding="utf-8").read().strip())
+    side = (f'<p class="mono" style="font-size:13px;color:var(--muted);margin:0">{esc(PROFILE["affiliation"])} · {esc(PROFILE["location"])}</p>'
+            f'<div class="row" style="margin-top:14px"><a class="btn" href="cv.html">CV</a><a class="btn" href="contact.html">Contact</a></div>')
+    body = f"""<div class="page-pad"><h1 class="page-title">About</h1>
+<p class="lede">Background, research and what I am working toward.</p></div>
+<div class="stack"><section class="panel px"><div class="panel-body"><div class="prose story">{html}</div></div></section>
+<section class="panel px"><div class="panel-body">{side}</div></section></div>"""
+    write("about.html", "about", "About | " + SITE["name"], "About and research background of " + SITE["name"] + ".", body)
+
+
 def page_publications():
     toolbar = """<div class="toolbar"><input id="q" type="search" placeholder="Search title, venue, year" aria-label="Search publications">
 <button class="chip-btn" type="button" data-filter="all" aria-pressed="true">All</button>
@@ -843,6 +857,18 @@ def page_publications():
 </div>"""
     write("publications.html", "publications", "Papers | " + SITE["name"],
           "Conference papers on mmWave MIMO channels and LNA design for RIS-assisted systems.", body)
+
+
+def gallery_html(p, root):
+    items = ""
+    for g in p.get("gallery", []):
+        if not os.path.exists(os.path.join(ROOT, "images", "figures", g["file"])):
+            warn(f"figure images/figures/{g['file']} not found")
+            continue
+        u = f"{root}assets/images/figures/{esc(g['file'])}"
+        items += (f'<figure class="gfig"><a href="{u}" target="_blank" rel="noopener"><img src="{u}" alt="{esc(g["caption"])}" loading="lazy"></a>'
+                  f'<figcaption>{esc(g["caption"])}</figcaption></figure>')
+    return f'<div class="fig-grid">{items}</div>' if items else ""
 
 
 def page_projects():
@@ -867,18 +893,20 @@ def page_projects():
             files_html += f'<a class="btn small" href="{esc(file_url(fl["file"]))}">{esc(fl.get("title", "Document"))}</a>'
         if files_html:
             files_html = f'<div class="row" style="margin-top:14px">{files_html}</div>'
+        gh = gallery_html(p, "")
+        gal = (f'<details class="abs" style="margin-top:16px"><summary>Simulation figures ({len(p["gallery"])})</summary>{gh}</details>' if gh else "")
         right = fig or f'<div class="readouts" style="grid-template-columns:1fr">{"".join(readout(s) for s in p["specs"])}</div>'
         specs = f'<div class="readouts" style="margin-top:14px">{"".join(readout(s) for s in p["specs"])}</div>' if fig else ""
         blocks += f"""<section class="panel px" id="{p['id']}"><div class="panel-head"><span class="led {led}"></span><h2>{esc(p['code'])}</h2><span class="ph-meta">{label}</span></div>
 <div class="panel-body"><div class="proj-grid"><div>
 <h3 class="proj-title">{esc(p['title'])}</h3><div class="proj-tag">{esc(p['tag'])}</div>
 <p>{esc(p['summary'])}</p>{chips(p.get('tools'))}{post}{files_html}</div>
-<div>{right}{specs}</div></div></div></section>"""
+<div>{right}{specs}</div></div>{gal}</div></section>"""
     body = f"""<div class="page-pad"><h1 class="page-title">Projects</h1>
 <p class="lede">Designs and studies, with the numbers that define each one.</p></div>
 <div class="stack">{blocks}</div>"""
     write("projects.html", "projects", "Projects | " + SITE["name"],
-          "Analog IC and RF projects: a CMOS LDO in GPDK045, analog VLSI training and an LNA to RIS link study.", body)
+          "Analog IC and RF projects: a CMOS LDO, a two-stage op-amp and a bandgap reference in GPDK045, analog VLSI training and an LNA to RIS link study.", body)
 
 
 def _rel(url, root):
@@ -899,6 +927,12 @@ def page_datasheet(p):
                f'<figcaption>{esc(p.get("image_alt", ""))}</figcaption></figure>')
     elif p.get("diagram") == "ldo":
         fig = '<figure class="fig">' + LDO_SVG + "<figcaption>Block diagram: 1.8 V in, 1.2 V out. With R1 = R2 the divider returns 0.6 V to match the reference.</figcaption></figure>"
+    gl = list(p.get("gallery", []))
+    if not fig and gl and os.path.exists(os.path.join(ROOT, "images", "figures", gl[0]["file"])):
+        g0 = gl.pop(0)
+        fig = (f'<figure class="fig"><a href="{root}assets/images/figures/{esc(g0["file"])}" target="_blank" rel="noopener">'
+               f'<img src="{root}assets/images/figures/{esc(g0["file"])}" alt="{esc(g0["caption"])}"></a><figcaption>{esc(g0["caption"])}</figcaption></figure>')
+    gp = dict(p, gallery=gl)
     feats = [p["tag"]] + list(p.get("tools", []))
     feat_html = chips(feats)
     rel = ""
@@ -917,6 +951,7 @@ def page_datasheet(p):
   {panel("Specifications", table, meta="design targets", led="info")}
   {panel("Block diagram", fig or "<p>No diagram yet.</p>", led="info")}
 </div>
+{panel("Figures", gallery_html(gp, root), meta=str(len(gl)) + " plots and testbenches", led="info") if gl else ""}
 {panel("Features and tools", feat_html, led="ok")}
 {panel("Related", '<ul class="links">' + rel + '</ul><div class="row no-print" style="margin-top:14px"><button class="btn" id="printBtn" type="button">Print this page</button></div>', led="wip")}
 </div>"""
@@ -957,11 +992,18 @@ def cv_file_ok():
 
 
 def page_cv():
-    edu = '<ol class="tl">' + "".join(
-        f"""<li><h3>{esc(e['title'])}</h3><div class="tl-meta">{esc(e['place'])}{' · ' + esc(e['period']) if e.get('period') else ''}</div><p>{esc(e['detail'])}</p></li>"""
-        for e in CV["education"]) + "</ol>"
-    pubs = "".join(f'<p class="cv-line"><span class="mono">{esc(p["code"])}</span>{esc(p["title"])}. {esc(p["venue"])}, {esc(p["year"])}. <em>{STATUS[p["status"]][1]}.</em></p>' for p in PUBS)
+    def tl(items):
+        return '<ol class="tl">' + "".join(
+            f"""<li><h3>{esc(e['title'])}</h3><div class="tl-meta">{esc(e['place']) if e.get('place') else ''}{' · ' if e.get('place') and e.get('period') else ''}{esc(e['period']) if e.get('period') else ''}</div>{('<p>' + esc(e['detail']) + '</p>') if e.get('detail') else ''}</li>"""
+            for e in items) + "</ol>"
+    def bullets(items):
+        return '<ul class="cvl">' + "".join(f"<li>{esc(x)}</li>" for x in items) + "</ul>"
+    edu = tl(CV["education"])
+    teach = tl(CV.get("teaching", []))
     projs = "".join(f'<p class="cv-line"><span class="mono">{esc(p["code"])}</span><strong>{esc(p["title"])}</strong>. {esc(p["summary"])}</p>' for p in PROJS)
+    th = CV.get("thesis")
+    thesis = (f'<p class="cv-line"><span class="mono">THESIS</span><strong>{esc(th["title"])}</strong>. {esc(th["detail"])}</p>') if th else ""
+    acad = "".join(f'<p class="cv-line"><span class="mono">ACAD</span><strong>{esc(t)}</strong>. {esc(d)}</p>' for t, d in CV.get("academic_projects", []))
     rows = "".join(f"<tr><td>{esc(t['name'])}</td><td>{esc(t['domain'])}</td><td>{esc(t['used_in'])}</td></tr>" for t in CV["tools"])
     reg = f'<div class="table-scroll"><table class="reg"><thead><tr><th>Tool</th><th>Domain</th><th>Used in</th></tr></thead><tbody>{rows}</tbody></table></div>'
     actions = '<div class="row cv-actions no-print">'
@@ -976,12 +1018,19 @@ def page_cv():
 {panel("Summary", summary, led="ok")}
 <div class="grid g-2">
   {panel("Education and training", edu, led="info")}
-  {panel("Papers", pubs, led="ok")}
+  <div class="stack">
+    {panel("Research interests", bullets(CV.get("interests", [])), led="ok")}
+    {panel("Memberships", bullets(CV.get("memberships", [])), led="info")}
+  </div>
 </div>
-{panel("Research and projects", projs, led="wip")}
+{panel("Thesis and projects", thesis + projs + acad, led="wip")}
 {panel("Tool register", reg, meta="where each tool was used", led="info")}
+<div class="grid g-2">
+  {panel("Relevant coursework", bullets(CV.get("coursework", [])), led="info")}
+  {panel("Teaching and mentoring", teach, led="ok")}
+</div>
 </div>"""
-    write("cv.html", "cv", "CV | " + SITE["name"], "Education, papers, projects and tools of " + SITE["name"] + ".", body)
+    write("cv.html", "cv", "CV | " + SITE["name"], "Education, projects, skills and experience of " + SITE["name"] + ".", body)
 
 
 def page_writing(posts):
@@ -1100,7 +1149,7 @@ def optimise_images(src, dst):
             if ext not in (".jpg", ".jpeg", ".png", ".webp"):
                 shutil.copy2(s, d)
                 continue
-            limit = 1600 if "slides" in rel.split(os.sep) else 1000
+            limit = 1600 if ("slides" in rel.split(os.sep) or "figures" in rel.split(os.sep)) else 1000
             try:
                 im = Image.open(s)
                 im = ImageOps.exif_transpose(im)
@@ -1145,6 +1194,7 @@ def main():
     posts = load_posts()
     page_home(posts)
     page_research()
+    page_about()
     page_publications()
     page_projects()
     for _p in PROJS:
