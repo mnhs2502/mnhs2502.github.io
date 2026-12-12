@@ -20,10 +20,7 @@
       "stage": "Active",
       "summary": "Statistical channel modeling and SISO versus MIMO link analysis across UMi, UMa, and RMa scenarios under LOS, NLOS, and multipath propagation conditions.",
       "readouts": [
-        {"label": "Tools", "value": "MATLAB, NYUSIM"},
-        {"label": "Wavelength", "value": "12.5 / 3.0", "unit": "mm"},
-        {"label": "FSPL at 1 m", "value": "60.0 / 72.4", "unit": "dB"},
-        {"label": "Environment", "value": "UMi"}
+        {"label": "Tools", "value": "MATLAB, NYUSIM"}
       ],
       "keywords": ["MIMO", "Spectral efficiency", "UMi / UMa / RMa", "Multipath", "NYUSIM"],
       "coursework": ["Digital Satellite Communication (EEE 6724)", "Mobile Cellular Communication (EEE 4273)"],
@@ -36,7 +33,6 @@
       "stage": "Exploring",
       "summary": "Modeling terrestrial free-space optical and underwater optical wireless (UWOC) links under atmospheric turbulence, fog, turbidity, and pointing errors for UAV and AUV scenarios, evaluated via BER, eye diagrams, SNR, and outage probability.",
       "readouts": [
-        {"label": "Wavelengths", "value": "450 / 1550", "unit": "nm"},
         {"label": "Tools", "value": "MATLAB, Simulink, OptiSystem"}
       ],
       "keywords": ["Atmospheric turbulence", "Fog & turbidity", "Pointing error", "BER", "Outage probability"],
@@ -64,8 +60,7 @@
       "stage": "Active",
       "summary": "Design and verification of CMOS VCOs, LDOs, op-amps, and biasing circuits across process nodes—covering analytical sizing, schematic simulation, PVT corners, physical layout, and post-layout analysis to GDSII.",
       "readouts": [
-        {"label": "Commercial PDKs", "value": "GPDK045, GPDK090, GPDK180"},
-        {"label": "Open PDKs", "value": "ihp-sg13g2, gf180mcu, sky130A"},
+        {"label": "PDKs", "value": "GPDK0-(45, 90, 180), ihp-sg13g2, gf180mcu, sky130A"},
         {"label": "EDA Flow", "value": "Virtuoso, ADE XL, Pegasus, Xschem, Ngspice"}
       ],
       "keywords": ["LDO", "VCO", "Op-amps", "Biasing networks", "gm/ID", "PVT corners", "Magic", "KLayout"],
