@@ -107,6 +107,8 @@ PRESETS = {
     "paper": ({"bg": "#14171c", "panel": "#1c2027", "fg": "#e8e6e1", "accent": "#e07a5f", "amber": "#81b29a"},
               {"bg": "#f4f1ea", "panel": "#fffefb", "fg": "#23211d", "accent": "#b8452a", "amber": "#2f6f57"}),
 }
+PRESETS["pcb"] = ({"bg": "#07150c", "panel": "#0e2415", "fg": "#e6f2e8", "accent": "#e8b04a", "amber": "#7be0a0"},
+                  {"bg": "#e9f2ea", "panel": "#ffffff", "fg": "#102216", "accent": "#8a5a00", "amber": "#1f7a45"})
 _PRESET = DESIGN.get("preset", "lab")
 if _PRESET not in PRESETS:
     warn(f"design.preset '{_PRESET}' unknown; using 'lab'. Valid: " + ", ".join(PRESETS))
@@ -185,6 +187,22 @@ def build_design_style():
            f"h1{{font-weight:{HEAD_WEIGHT}}}body{{font-size:{TEXT_PX}px}}")
     return "<style>" + css + "</style>"
 
+
+BG_SCENES = ("array", "waves", "circuit", "beam")
+BG = DESIGN.get("background", "auto")
+if BG not in BG_SCENES + ("auto", "off"):
+    warn(f"design.background '{BG}' unknown; using 'auto'. Valid: auto, off, " + ", ".join(BG_SCENES))
+    BG = "auto"
+BG_STRENGTH = DESIGN.get("background_strength", "normal")
+if BG_STRENGTH not in ("subtle", "normal", "bold"):
+    warn("design.background_strength must be subtle, normal or bold; using normal")
+    BG_STRENGTH = "normal"
+BG_BY_PAGE = {"home": "array", "research": "waves", "publications": "beam", "projects": "circuit",
+              "documents": "circuit", "cv": "array", "writing": "waves", "contact": "waves"}
+GLASS = bool(DESIGN.get("glass", True))
+BOOT = bool(DESIGN.get("boot", True))
+CRT_DEFAULT = bool(DESIGN.get("crt", False))
+BODY_CLS = (' class="glass"' if (GLASS and BG != "off") else "") + (' data-crt="1"' if CRT_DEFAULT else "")
 
 FONT_URL = build_font_url()
 DESIGN_STYLE = build_design_style()
@@ -491,9 +509,10 @@ def head(title, desc, root):
 <link rel="stylesheet" href="{FONT_URL}">
 <link rel="stylesheet" href="{root}assets/style.css">
 {DESIGN_STYLE}
+<script>try{{var d=document.documentElement;if(sessionStorage.getItem('booted')||matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('no-boot');if(localStorage.getItem('crt')==='1')d.classList.add('crt')}}catch(e){{}}</script>
 <script>try{{var t=localStorage.getItem('theme')||'{DEFAULT_THEME}';if(t!=='auto')document.documentElement.setAttribute('data-theme',t)}}catch(e){{}}</script>
 </head>
-<body>
+<body{BODY_CLS}>
 """
 
 
@@ -501,11 +520,19 @@ def chrome_top(active, root):
     links = "".join(
         f'<a href="{root}{h}"' + (' aria-current="page"' if k == active else "") + f">{l}</a>"
         for k, h, l in NAV)
-    return f"""<a class="skip" href="#main">Skip to content</a>
+    bg = ""
+    if BG != "off":
+        scene = BG if BG in BG_SCENES else BG_BY_PAGE.get(active, "beam")
+        bg = f'<canvas id="bg" data-scene="{scene}" data-strength="{BG_STRENGTH}" aria-hidden="true"></canvas>\n'
+    boot = ""
+    if BOOT and active == "home" and root == "":
+        boot = f'<div class="boot" id="boot" data-name="{esc(SITE["name"]).upper()}" aria-hidden="true"><pre id="bootText"></pre><p>Click or press any key to skip</p></div>\n'
+    return f"""{boot}{bg}<a class="skip" href="#main">Skip to content</a>
 <div class="strip"><div class="wrap strip-in">
   <span class="led ok"></span><span>Online</span><span class="sep">|</span>
   <span>Dhaka UTC+6 <b id="clock">--:--:--</b></span><span class="sep hide-sm">|</span>
   <span class="hide-sm">{esc(PROFILE['affiliation'].split('(')[-1].rstrip(')') if '(' in PROFILE['affiliation'] else PROFILE['affiliation'])} · EEE</span>
+  <span class="strip-r"><span class="sig" id="sig" role="img" aria-label="Scroll progress"><i></i><i></i><i></i><i></i><i></i></span><button class="crt-btn" id="crtBtn" type="button" aria-pressed="false" title="Toggle CRT scanlines">CRT</button></span>
 </div></div>
 <div class="bar"><div class="wrap bar-in">
   <a class="mark" href="{root}index.html">{mark_html(root)}<span>{esc(SITE['name']).upper()}</span></a>
@@ -517,13 +544,15 @@ def chrome_top(active, root):
 
 
 def chrome_bottom(root):
+    BG_SCRIPT = f'<script src="{root}assets/bg.js"></script>\n' if BG != "off" else ""
     stamp = datetime.date.today().isoformat()
     return f"""</main>
 <footer class="wrap site-foot">
   <span>© {datetime.date.today().year} {esc(SITE['name'])} · {esc(PROFILE['location'])}</span>
   <span>Last built {stamp}</span>
 </footer>
-<script src="{root}assets/site.js"></script>
+{BG_SCRIPT}<script src="{root}assets/site.js"></script>
+<script src="{root}assets/extras.js"></script>
 </body>
 </html>
 """
@@ -680,6 +709,66 @@ def page_home(posts):
     write("index.html", "home", SITE["title"], SITE["description"], body)
 
 
+RIS_HTML = """<div class="bench">
+  <div>
+    <div class="ctl"><label for="risAng">Steering angle <b id="risAngOut">30°</b></label><input id="risAng" type="range" min="-60" max="60" step="1" value="30"></div>
+    <div class="ctl"><label for="risN">Elements <b id="risNOut">16</b></label><input id="risN" type="range" min="4" max="64" step="4" value="16"></div>
+    <div class="ctl"><label for="risBits">Phase resolution</label><select class="sel" id="risBits"><option value="0">Continuous</option><option value="1">1 bit (2 states)</option><option value="2" selected>2 bit (4 states)</option><option value="3">3 bit (8 states)</option></select></div>
+    <div class="readouts">
+      <div class="readout"><div class="rl">Half-power beamwidth</div><div class="rv"><span id="risHp">0</span><span class="ru">°</span></div></div>
+      <div class="readout"><div class="rl">Array gain</div><div class="rv"><span id="risG">0</span><span class="ru">dB</span></div></div>
+      <div class="readout"><div class="rl">Strongest other lobe</div><div class="rv"><span id="risSll">0</span><span class="ru">dB</span></div></div>
+      <div class="readout"><div class="rl">Phase step per element</div><div class="rv"><span id="risPh">0</span><span class="ru">°</span></div></div>
+    </div>
+  </div>
+  <div>
+    <div class="scope-wrap"><canvas id="risCv" role="img" aria-label="Polar radiation pattern of a steered array" style="aspect-ratio:5/3"></canvas></div>
+    <p class="fine">Rings: 0, −10, −20 and −30 dB. Isotropic elements at λ/2 spacing, phases set for the chosen angle. Fewer phase states raise the sidelobes, which is the main limit of real RIS hardware.</p>
+  </div>
+</div>"""
+
+SMITH_HTML = """<div class="bench">
+  <div>
+    <div class="ctl"><label for="smR">Resistance R <b id="smROut">50 Ω</b></label><input id="smR" type="range" min="1" max="300" step="1" value="50"></div>
+    <div class="ctl"><label for="smX">Reactance X <b id="smXOut">0 Ω</b></label><input id="smX" type="range" min="-200" max="200" step="1" value="0"></div>
+    <div class="presets"><button class="btn small" type="button" data-sm="50,0">50 Ω match</button><button class="btn small" type="button" data-sm="25,25">25 + j25</button><button class="btn small" type="button" data-sm="100,-50">100 − j50</button></div>
+    <div class="readouts" style="margin-top:14px">
+      <div class="readout"><div class="rl">Reflection |Γ|</div><div class="rv"><span id="smG">0</span></div></div>
+      <div class="readout"><div class="rl">VSWR</div><div class="rv"><span id="smV">1</span></div></div>
+      <div class="readout"><div class="rl">Return loss</div><div class="rv"><span id="smRL">∞</span><span class="ru">dB</span></div></div>
+      <div class="readout"><div class="rl">Mismatch loss</div><div class="rv"><span id="smML">0</span><span class="ru">dB</span></div></div>
+    </div>
+  </div>
+  <div>
+    <div class="scope-wrap"><canvas id="smithCv" role="img" aria-label="Smith chart with the load impedance marked" style="aspect-ratio:1/1;cursor:crosshair;touch-action:none"></canvas></div>
+    <p class="fine">Z0 = 50 Ω. Click or drag on the chart to move the load. Normalised impedance z = (R + jX) / 50, and Γ = (z − 1) / (z + 1).</p>
+  </div>
+</div>"""
+
+LDO_HTML = """<section class="panel px widget"><div class="panel-head"><span class="led info"></span><h2>Try it: load regulation</h2><span class="ph-meta">teaching model</span></div>
+<div class="panel-body"><div class="bench">
+  <div>
+    <div class="ctl"><label for="ldoI">Load current <b id="ldoIOut">1 mA</b></label><input id="ldoI" type="range" min="0.1" max="5" step="0.1" value="1"></div>
+    <div class="ctl"><label for="ldoA">Error amplifier gain <b id="ldoAOut">40 dB</b></label><input id="ldoA" type="range" min="20" max="70" step="1" value="40"></div>
+    <div class="ctl"><label for="ldoL">Channel-length modulation λ <b id="ldoLOut">0.10 /V</b></label><input id="ldoL" type="range" min="0.05" max="0.4" step="0.01" value="0.10"></div>
+    <div class="ctl"><label for="ldoV">Pass device overdrive <b id="ldoVOut">0.20 V</b></label><input id="ldoV" type="range" min="0.1" max="0.4" step="0.01" value="0.20"></div>
+    <div class="readouts">
+      <div class="readout"><div class="rl">Loop gain T at this load</div><div class="rv"><span id="ldoT">0</span><span class="ru">dB</span></div></div>
+      <div class="readout"><div class="rl">Output resistance</div><div class="rv"><span id="ldoR">0</span><span class="ru">Ω</span></div></div>
+      <div class="readout"><div class="rl">ΔVOUT, 0.1 to 5 mA</div><div class="rv"><span id="ldoD">0</span><span class="ru">mV</span></div></div>
+      <div class="readout"><div class="rl">Load regulation</div><div class="rv"><span id="ldoM">0</span><span class="ru">mV/mA</span></div></div>
+    </div>
+  </div>
+  <div>
+    <div class="scope-wrap"><canvas id="ldoCv" role="img" aria-label="Output voltage against load current" style="aspect-ratio:5/3"></canvas></div>
+    <p class="fine" id="ldoScale"></p>
+    <p class="fine">First-order model: Rout,cl = Rout,ol / (1 + T), T = A·β·gm·Rout,ol, with β = 0.5, gm = 2I/Vov, ro = 1/(λI) and a 100 kΩ divider. It illustrates the equations above and is not a Cadence simulation result.</p>
+  </div>
+</div></div></section>"""
+
+WIDGET_POSTS = {"load-regulation-pmos-ldo": LDO_HTML}
+
+
 def page_research():
     bench = """<div class="bench">
   <div>
@@ -712,6 +801,8 @@ def page_research():
     body = f"""<div class="page-pad"><h1 class="page-title">Research</h1>
 <p class="lede">Five areas that meet at the receiver front end: antennas, channels, optical links, RF circuits and analog circuits.</p></div>
 {panel("Link bench", bench, meta="wavelength · path loss", led="info")}
+{panel("Beam steering bench", RIS_HTML, meta="metasurface array", led="info")}
+{panel("Smith chart bench", SMITH_HTML, meta="impedance match", led="info")}
 {sec_title("Areas")}
 <div class="stack">{blocks}</div>"""
     write("research.html", "research", "Research | " + SITE["name"],
@@ -748,8 +839,10 @@ def page_projects():
         if not fig and p.get("diagram") == "ldo":
             fig = ('<figure class="fig">' + LDO_SVG +
                    "<figcaption>Block diagram: 1.8 V in, 1.2 V out. With R1 = R2 the divider returns 0.6 V to match the reference.</figcaption></figure>")
-        post = (f'<ul class="links"><li><a href="blog/{esc(p["post"])}.html">Read the background note</a></li></ul>'
-                if p.get("post") else "")
+        links_li = f'<li><a href="projects/{esc(p["id"])}.html">Open datasheet view</a></li>'
+        if p.get("post"):
+            links_li += f'<li><a href="blog/{esc(p["post"])}.html">Read the background note</a></li>'
+        post = f'<ul class="links">{links_li}</ul>'
         files_html = ""
         for fl in p.get("files", []):
             files_html += f'<a class="btn small" href="{esc(file_url(fl["file"]))}">{esc(fl.get("title", "Document"))}</a>'
@@ -767,6 +860,49 @@ def page_projects():
 <div class="stack">{blocks}</div>"""
     write("projects.html", "projects", "Projects | " + SITE["name"],
           "Analog IC and RF projects: a CMOS LDO in GPDK045, analog VLSI training and an LNA to RIS link study.", body)
+
+
+def _rel(url, root):
+    return url if re.match(r"^(https?:|/|#|mailto:)", url) else root + url
+
+
+def page_datasheet(p):
+    root = "../"
+    led, label = STATUS[p["status"]]
+    rows = "".join(
+        f"<tr><td>{esc(s['label'])}</td><td class='num'>{esc(s['value'])}</td><td>{esc(s.get('unit', ''))}</td></tr>"
+        for s in p.get("specs", []))
+    table = (f'<div class="table-scroll"><table class="reg"><thead><tr><th>Parameter</th><th>Value</th><th>Unit</th></tr></thead>'
+             f'<tbody>{rows}</tbody></table></div>') if rows else "<p>No specifications listed yet.</p>"
+    fig = ""
+    if p.get("image") and os.path.exists(os.path.join(ROOT, "images", p["image"])):
+        fig = (f'<figure class="fig"><img src="{root}assets/images/{esc(p["image"])}" alt="{esc(p.get("image_alt", ""))}">'
+               f'<figcaption>{esc(p.get("image_alt", ""))}</figcaption></figure>')
+    elif p.get("diagram") == "ldo":
+        fig = '<figure class="fig">' + LDO_SVG + "<figcaption>Block diagram: 1.8 V in, 1.2 V out. With R1 = R2 the divider returns 0.6 V to match the reference.</figcaption></figure>"
+    feats = [p["tag"]] + list(p.get("tools", []))
+    feat_html = chips(feats)
+    rel = ""
+    if p.get("post"):
+        rel += f'<li><a href="{root}blog/{esc(p["post"])}.html">Background note</a></li>'
+    for fl in p.get("files", []):
+        rel += f'<li><a href="{esc(_rel(file_url(fl["file"]), root))}">{esc(fl.get("title", "Document"))}</a></li>'
+    rel += f'<li><a href="{root}projects.html#{esc(p["id"])}">Back to projects</a></li>'
+    head_html = f"""<div class="page-pad"><p class="eyebrow">{esc(p['code'])} · Datasheet view</p>
+<h1 class="page-title">{esc(p['title'])}</h1>
+<p class="statusline"><span class="led {led}"></span>{label}</p></div>"""
+    body = f"""{head_html}
+<div class="stack">
+{panel("Description", f"<p>{esc(p['summary'])}</p>", led=led)}
+<div class="grid g-2">
+  {panel("Specifications", table, meta="design targets", led="info")}
+  {panel("Block diagram", fig or "<p>No diagram yet.</p>", led="info")}
+</div>
+{panel("Features and tools", feat_html, led="ok")}
+{panel("Related", '<ul class="links">' + rel + '</ul><div class="row no-print" style="margin-top:14px"><button class="btn" id="printBtn" type="button">Print this page</button></div>', led="wip")}
+</div>"""
+    write(f"projects/{p['id']}.html", "projects", f"{p['code']} datasheet | {SITE['name']}",
+          p["summary"][:160], body, root=root)
 
 
 def page_documents():
@@ -853,7 +989,7 @@ def page_writing(posts):
 <p class="back"><a href="index.html">← All writing</a></p>
 <div class="page-pad"><p class="eyebrow">{esc(p.get('tag', ''))}</p><h1 class="page-title">{esc(p['title'])}</h1>
 <div class="meta">{wip}<time datetime="{esc(p.get('date', ''))}">{esc(p.get('date', ''))}</time><span>{esc(SITE['name'])}</span></div></div>
-<div class="prose">{p['html']}</div></article>"""
+<div class="prose">{p['html']}</div>{WIDGET_POSTS.get(p['slug'], '')}</article>"""
         write(f"blog/{p['slug']}.html", "writing", p["title"] + " | " + SITE["name"],
               p.get("summary", ""), pb, root="../")
 
@@ -926,12 +1062,60 @@ def copy_dir(src, dst):
         shutil.copytree(src, dst, dirs_exist_ok=True)
 
 
+def optimise_images(src, dst):
+    """Copy images, shrinking large photos when Pillow is installed."""
+    try:
+        from PIL import Image, ImageOps
+    except Exception:
+        warn("Pillow not installed: photos are copied at full size. Add 'pip install pillow' to the deploy workflow to shrink them.")
+        copy_dir(src, dst)
+        return
+    saved = [0, 0]
+    for folder, _dirs, names in os.walk(src):
+        rel = os.path.relpath(folder, src)
+        out = os.path.join(dst, rel) if rel != "." else dst
+        os.makedirs(out, exist_ok=True)
+        for fn in names:
+            s, d = os.path.join(folder, fn), os.path.join(out, fn)
+            ext = os.path.splitext(fn)[1].lower()
+            if ext not in (".jpg", ".jpeg", ".png", ".webp"):
+                shutil.copy2(s, d)
+                continue
+            limit = 1600 if "slides" in rel.split(os.sep) else 1000
+            try:
+                im = Image.open(s)
+                im = ImageOps.exif_transpose(im)
+                big = max(im.size) > limit
+                if not big and os.path.getsize(s) < 300000:
+                    shutil.copy2(s, d)
+                    continue
+                if big:
+                    im.thumbnail((limit, limit), Image.LANCZOS)
+                if ext in (".jpg", ".jpeg"):
+                    im.convert("RGB").save(d, "JPEG", quality=82, optimize=True, progressive=True)
+                elif ext == ".png":
+                    im.save(d, "PNG", optimize=True)
+                else:
+                    im.save(d, "WEBP", quality=82)
+                a, c = os.path.getsize(s), os.path.getsize(d)
+                if c >= a:
+                    shutil.copy2(s, d)
+                    c = a
+                saved[0] += a
+                saved[1] += c
+            except Exception as exc:
+                warn(f"could not shrink {fn}: {exc}")
+                shutil.copy2(s, d)
+    if saved[0]:
+        print(f"  images: {saved[0] / 1048576:.1f} MB -> {saved[1] / 1048576:.1f} MB")
+
+
 def main():
     if os.path.exists(OUT):
         shutil.rmtree(OUT)
     os.makedirs(os.path.join(OUT, "assets"))
     copy_dir(os.path.join(ROOT, "static"), os.path.join(OUT, "assets"))
-    copy_dir(os.path.join(ROOT, "images"), os.path.join(OUT, "assets", "images"))
+    optimise_images(os.path.join(ROOT, "images"), os.path.join(OUT, "assets", "images"))
     copy_dir(os.path.join(ROOT, "files"), os.path.join(OUT, "assets", "files"))
     rows = "".join(
         f'<rect x="{x}" y="{y}" width="1" height="1" fill="{SPRITE_STATIC[ch]}"/>'
@@ -944,6 +1128,8 @@ def main():
     page_research()
     page_publications()
     page_projects()
+    for _p in PROJS:
+        page_datasheet(_p)
     page_documents()
     page_cv()
     page_writing(posts)
