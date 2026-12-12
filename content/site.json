@@ -315,11 +315,6 @@
       "summary": "Full-custom analog IC design and physical verification workflow covering gm/ID device characterization across SS, SF, FS, and FF corners, differential amplifier sizing, DRC/LVS checks, and GDSII tapeout preparation.",
       "specs": [
         {
-          "label": "Duration",
-          "value": "16",
-          "unit": "weeks"
-        },
-        {
           "label": "Corners",
           "value": "SS SF FS FF"
         },
