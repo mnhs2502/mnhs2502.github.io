@@ -22,15 +22,15 @@
   scenes.array = function (S, c) {
     var w = S.w, h = S.h, step = 9;
     var live = performance.now() - S.ptr.at < 4000;
-    var target = live ? Math.atan2(S.ptr.y - h / 2, S.ptr.x - w / 2) : 0.5 + 0.7 * Math.sin(S.t * 0.07);
+    var target = live ? Math.atan2(S.ptr.y - h / 2, S.ptr.x - w / 2) : 0.5 + 0.7 * Math.sin(S.t * 0.04);
     if (S.ang === null) S.ang = target;
     var d = Math.atan2(Math.sin(target - S.ang), Math.cos(target - S.ang));
-    S.ang += d * 0.03;
+    S.ang += d * 0.015;
     var ca = Math.cos(S.ang), sa = Math.sin(S.ang), k = 0.5;
     var ox = (w % step) / 2, oy = (h % step) / 2;
     for (var y = oy; y < h; y += step) {
       for (var x = ox; x < w; x += step) {
-        var v = (Math.sin(k * (x * ca + y * sa) - S.t * 0.7) + 1) / 2;
+        var v = (Math.sin(k * (x * ca + y * sa) - S.t * 0.3) + 1) / 2;
         var xi = Math.round(x), yi = Math.round(y);
         if (v > 0.82) {
           c.globalAlpha = S.base;

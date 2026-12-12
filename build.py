@@ -202,7 +202,8 @@ BG_BY_PAGE = {"home": "array", "research": "waves", "lab": "beam", "publications
 GLASS = bool(DESIGN.get("glass", True))
 BOOT = bool(DESIGN.get("boot", True))
 CRT_DEFAULT = bool(DESIGN.get("crt", False))
-BODY_CLS = (' class="glass"' if (GLASS and BG != "off") else "") + (' data-crt="1"' if CRT_DEFAULT else "")
+PANEL_TITLES = bool(DESIGN.get("panel_titles", False))
+BODY_CLS = ('' if PANEL_TITLES else ' data-ph="0"') + (' class="glass"' if (GLASS and BG != "off") else "") + (' data-crt="1"' if CRT_DEFAULT else "")
 
 FONT_URL = build_font_url()
 DESIGN_STYLE = build_design_style()
@@ -484,7 +485,7 @@ def get_docs():
 
 
 # ---------------------------------------------------------------- layout
-NAV = [("home", "index.html", "Home"), ("research", "research.html", "Research"), ("lab", "lab.html", "Lab"),
+NAV = [("home", "index.html", "Home"), ("research", "research.html", "Research"),
        ("publications", "publications.html", "Papers"), ("projects", "projects.html", "Projects"),
        ("documents", "documents.html", "Reports"), ("cv", "cv.html", "CV"),
        ("writing", "blog/index.html", "Writing"),
@@ -771,21 +772,6 @@ WIDGET_POSTS = {"load-regulation-pmos-ldo": LDO_HTML}
 
 
 def page_research():
-    bench = """<div class="bench">
-  <div>
-    <div class="ctl"><label for="freq">Frequency <b id="freqOut">24 GHz</b></label><input id="freq" type="range" min="1" max="140" step="0.5" value="24"></div>
-    <div class="ctl"><label for="dist">Distance <b id="distOut">1 m</b></label><input id="dist" type="range" min="1" max="500" step="1" value="1"></div>
-    <div class="presets"><button class="btn small" type="button" data-preset="24">24 GHz</button><button class="btn small" type="button" data-preset="28">28 GHz</button><button class="btn small" type="button" data-preset="60">60 GHz</button><button class="btn small" type="button" data-preset="100">100 GHz</button></div>
-  </div>
-  <div>
-    <div class="readouts">
-      <div class="readout"><div class="rl">Wavelength</div><div class="rv"><span id="lamOut">12.5</span><span class="ru">mm</span></div></div>
-      <div class="readout"><div class="rl">λ/2 element pitch</div><div class="rv"><span id="halfOut">6.2</span><span class="ru">mm</span></div></div>
-      <div class="readout"><div class="rl">Free-space path loss</div><div class="rv"><span id="fsplOut">60.0</span><span class="ru">dB</span></div></div>
-    </div>
-    <p class="fine">FSPL = 20·log10(4πd/λ). Isotropic antennas, free space, no gains or losses. λ/2 is a common pitch for RIS elements.</p>
-  </div>
-</div>"""
     blocks = ""
     for a in AREAS:
         rel = "".join(f"<li>{link_to(r)}</li>" for r in a.get("links", []) if r in BY_ID)
@@ -801,10 +787,9 @@ def page_research():
 <div class="readouts">{''.join(readout(r) for r in a['readouts'])}</div></div></div></section>"""
     body = f"""<div class="page-pad"><h1 class="page-title">Research</h1>
 <p class="lede">Five areas that meet at the receiver front end: antennas, channels, optical links, RF circuits and analog circuits.</p></div>
-{panel("Link bench", bench, meta="wavelength · path loss", led="info")}
-<p class="fine" style="margin:0 0 18px">More to try: beam steering, Smith chart, spectrum analyzer, an LDO schematic, a receiver chain and a free-space optical link are on the <a href="lab.html">Lab page</a>.</p>
-{sec_title("Areas")}
-<div class="stack">{blocks}</div>"""
+<div class="stack">{blocks}</div>
+{sec_title("Interactive benches")}
+{bench_grid()}"""
     write("research.html", "research", "Research | " + SITE["name"],
           "Research areas: antennas and metasurfaces, wireless channels, free-space optics, RFIC and analog IC design.", body)
 
@@ -814,7 +799,7 @@ def fig(cid, w, h, label, cap_id, extra=""):
             f'style="aspect-ratio:{w}/{h}"></canvas></div>{extra}<p class="lab-cap" id="{cap_id}" aria-live="polite"></p></div>')
 
 
-def page_lab():
+def bench_grid():
     sp_btns = "".join(f'<button class="btn small" type="button" data-sp="{k}" aria-pressed="true">{k} GHz</button>' for k in (24, 28, 60, 100))
     sp_btns += '<button class="btn small" type="button" data-sp="hold" aria-pressed="false">Max hold</button>'
     spectrum = fig("spCv", 160, 80, "Spectrum analyzer trace with carriers at 24, 28, 60 and 100 GHz", "spCap",
@@ -836,29 +821,11 @@ def page_lab():
               '<input id="fsoTilt" type="range" min="-8" max="8" step="1" value="0"></div>')
     jump = ('<ul class="chips lab-jump"><li><a href="#antennas">Antennas</a></li><li><a href="#rf">RF and RFIC</a></li>'
             '<li><a href="#analog">Analog</a></li><li><a href="#optical">Optical</a></li></ul>')
-    body = f"""<div class="page-pad"><h1 class="page-title">Lab</h1>
-<p class="lede">Small benches you can play with. Drag, click and switch things on and off. The calculators are real equations; the pictures are illustrations of how the circuits behave.</p>{jump}</div>
-{sec_title("Antennas", "metasurface and matching")}
-<div class="stack" id="antennas">
-{panel("Beam steering bench", RIS_HTML, meta="metasurface array", led="info")}
-{panel("Smith chart bench", SMITH_HTML, meta="impedance match", led="info")}
-</div>
-{sec_title("RF and RFIC", "spectrum and receiver")}
-<div class="stack" id="rf">
-{panel("Spectrum analyzer", spectrum, meta="carriers · marker", led="info")}
-{panel("Receiver chain", rx, meta="antenna to bits", led="info")}
-</div>
-{sec_title("Analog", "regulator")}
-<div class="stack" id="analog">
-{panel("LDO schematic", ldo, meta="hover the parts", led="info")}
-<p class="fine">For the equations behind load regulation, open the <a href="blog/load-regulation-pmos-ldo.html">LDO note</a>.</p>
-</div>
-{sec_title("Optical", "free-space link")}
-<div class="stack" id="optical">
-{panel("FSO link", fso, meta="weather · alignment", led="info")}
-</div>"""
-    write("lab.html", "lab", "Lab | " + SITE["name"],
-          "Interactive benches: beam steering, Smith chart, spectrum analyzer, LDO schematic, receiver chain and free-space optical link.", body)
+    def cell(title, inner, meta=""):
+        return panel(title, inner, meta=meta, led="info")
+    return ('<div class="bench-grid">'
+            + cell("Beam steering", RIS_HTML) + cell("Smith chart", SMITH_HTML) + cell("Spectrum analyzer", spectrum)
+            + cell("Receiver chain", rx) + cell("LDO schematic", ldo) + cell("FSO link", fso) + '</div>')
 
 
 def page_publications():
@@ -1178,7 +1145,6 @@ def main():
     posts = load_posts()
     page_home(posts)
     page_research()
-    page_lab()
     page_publications()
     page_projects()
     for _p in PROJS:
