@@ -555,6 +555,7 @@
         "period": "16 weeks, 2026",
         "detail": "Schematic design, gm/ID characterization, custom layout, DRC/LVS physical verification in Calibre, and GDSII tapeout flow."
       },
+     ],
     "tools": [
       {
         "domain": "Simulation & Modeling",
