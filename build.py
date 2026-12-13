@@ -695,7 +695,7 @@ def page_home(posts):
     slides_html = slideshow_panel(slides) if slides else ""
     areas = ""
     for a in AREAS:
-        stage = f'<span class="ph-meta">{esc(a["stage"])}</span>' if a.get("stage") else ""
+        stage = ""
         areas += f"""<section class="panel px"><div class="panel-head"><span class="led info"></span><h2>{esc(a['id'])}</h2>{stage}</div>
 <div class="panel-body"><div class="area-head">{icon(a['icon'])}<h3>{esc(a['title'])}</h3></div>
 <p>{esc(a['summary'])}</p>
@@ -822,6 +822,13 @@ LDO_HTML = """<section class="panel px widget"><div class="panel-head"><span cla
 WIDGET_POSTS = {"load-regulation-pmos-ldo": LDO_HTML}
 
 
+STAGE_CLS = {"active": "ok", "current research": "ok", "experienced": "info", "developing": "warn", "growing": "warn", "exploring": "mute"}
+
+
+def stage_pill(s):
+    return f'<span class="stage {STAGE_CLS.get((s or "").lower(), "mute")}">{esc(s)}</span>' if s else ""
+
+
 def page_research():
     blocks = ""
     for a in AREAS:
@@ -834,10 +841,13 @@ def page_research():
                    if a.get("coursework") else "")
         blocks += f"""<section class="panel px" id="{a['id']}"><div class="panel-head"><span class="led info"></span><h2>{esc(a['id'])}</h2>{stage}</div>
 <div class="panel-body"><div class="grid g-2" style="gap:24px;align-items:start">
-<div><div class="area-head">{icon(a['icon'])}<h3>{esc(a['title'])}</h3></div><p>{esc(a['summary'])}</p>{chips(a.get('keywords'))}{cw_html}{rel_html}</div>
+<div><div class="area-head">{icon(a['icon'])}<h3>{esc(a['title'])}</h3>{stage_pill(a.get('stage'))}</div><p>{esc(a['summary'])}</p>{chips(a.get('keywords'))}{cw_html}{rel_html}</div>
 <div class="readouts">{''.join(readout(r) for r in a['readouts'])}</div></div></div></section>"""
+    ov = "".join(f'<li><a href="#{esc(a["id"])}"><span class="ov-name">{esc(a.get("short") or a["title"])}</span>{stage_pill(a.get("stage"))}</a></li>' for a in AREAS)
+    overview = f'<nav class="area-ov" aria-label="Research areas at a glance"><ul>{ov}</ul></nav>'
     body = f"""<div class="page-pad"><h1 class="page-title">Research</h1>
 <p class="lede">Five areas that meet at the receiver front end: antennas, channels, optical links, RF circuits and analog circuits.</p></div>
+{overview}
 <div class="stack">{blocks}</div>
 {sec_title("Interactive benches")}
 {bench_grid()}"""
