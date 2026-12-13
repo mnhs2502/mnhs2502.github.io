@@ -1039,10 +1039,12 @@ def page_cv():
     reg = f'<div class="table-scroll"><table class="reg"><thead><tr><th>Tool</th><th>Domain</th><th>Used in</th></tr></thead><tbody>{rows}</tbody></table></div>'
     actions = '<div class="row cv-actions no-print">'
     if cv_file_ok():
-        actions += f'<a class="btn primary" href="assets/files/{esc(CONTACT["cv_file"])}">Download PDF</a>'
+        actions += f'<a class="btn primary" href="assets/files/{esc(CONTACT["cv_file"])}" download>Download PDF</a>'
+        actions += f'<a class="btn" href="assets/files/{esc(CONTACT["cv_file"])}" target="_blank" rel="noopener">Print CV (PDF)</a></div>'
     else:
         warn(f"CV file files/{CONTACT.get('cv_file', 'cv.pdf')} not found; the download button is hidden")
-    actions += '<button class="btn" id="printBtn" type="button">Print this page</button></div>'
+    if not cv_file_ok():
+        actions += '<button class="btn" id="printBtn" type="button">Print this page</button></div>'
     summary = f'<p>{esc(CV["summary"])}</p><p class="mono" style="font-size:13px;color:var(--muted)">{esc(PROFILE["affiliation"])} · {esc(PROFILE["location"])}</p>{actions}'
     body = f"""<div class="page-pad"><h1 class="page-title">Curriculum vitae</h1></div>
 <div class="stack">
