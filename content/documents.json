@@ -2,6 +2,14 @@
  "_help": "PDFs in files/documents appear on the Reports page. Entries here set the title and details.",
  "documents": [
   {
+  "file": "Project_Md.NujratulHaque.pdf",
+  "title": "Simulation of a Hexagonal 3 ring PCF and Define Confinement Loss, Birefringence and Effective V-parameter- using MATLAB coding.",
+  "type": "Project report",
+  "course": "EEE 6702: Advanced Optical Fiber Communication",
+  "year": "June 2026",
+  "summary": "MATLAB post-processing and modal analysis of a 3-ring hexagonal photonic crystal fiber (PCF): effective refractive index, birefringence, confinement loss, effective mode area, V-parameter, numerical aperture, and chromatic dispersion across 1.2–1.8 µm."
+},
+  {
    "file": "EEE6703-S-Parameters-Assignment.pdf",
    "title": "Analysis of S–Parameters and Material Characterization",
    "type": "Assignment",
