@@ -10,7 +10,7 @@ My undergraduate thesis was a reflective metasurface for polarization conversion
 
 After graduating, I continued independent research using public tools and the literature, focusing on wireless channel modeling and system-level simulation: MIMO channels, power delay profiles and delay spread across propagation scenarios.
 
-During my MSc, my work has moved closer to the hardware. I study how low-noise amplifier design affects RIS-assisted mmWave systems at 24 GHz, a circuit-to-system analysis, and I design CMOS analog blocks such as a low-dropout regulator, voltage-controlled oscillator, instrumentation amplifier etc. My coursework covers microwave and RF engineering, optical fiber communication, satellite communication and compound semiconductor devices.
+During my MSc, my work has moved closer to the hardware. I am working on how transceiver design affects mmWave systems, a circuit-to-system analysis, and I design CMOS analog blocks such as a low-dropout regulator, voltage-controlled oscillator, instrumentation amplifier etc. My coursework covers microwave and RF engineering, optical fiber communication, satellite communication and compound semiconductor devices.
 
 My main tools are Cadence Virtuoso, Calibre, Keysight ADS, CST, HFSS, COMSOL, MATLAB.
 
