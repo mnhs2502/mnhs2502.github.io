@@ -228,3 +228,36 @@
   });
   size(); kick();
 })();
+
+/* Event banner (date-limited, dismissible) and rotating quote strip */
+(function () {
+  'use strict';
+  var bn = document.getElementById('evtBanner');
+  if (bn) {
+    var today = new Date(Date.now() + 6 * 3600000).toISOString().slice(0, 10), f = bn.getAttribute('data-from'), t = bn.getAttribute('data-to');
+    var closed = false;
+    try { closed = sessionStorage.getItem('evtClosed') === '1'; } catch (e) {}
+    if ((!f || today >= f) && (!t || today <= t) && !closed) bn.hidden = false;
+    var x = document.getElementById('evtClose');
+    if (x) x.addEventListener('click', function () { bn.hidden = true; try { sessionStorage.setItem('evtClosed', '1'); } catch (e) {} });
+  }
+  var st = document.getElementById('quoteStrip');
+  if (!st) return;
+  var qs; try { qs = JSON.parse(st.getAttribute('data-quotes')); } catch (e) { return; }
+  if (!qs || qs.length < 2) return;
+  var tx = document.getElementById('qText'), by = document.getElementById('qBy'), i = 0, timer = 0, paused = false;
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function show(n) {
+    i = (n + qs.length) % qs.length;
+    st.classList.add('fade');
+    setTimeout(function () { tx.textContent = '“' + qs[i].text + '”'; by.textContent = qs[i].by; st.classList.remove('fade'); }, reduce ? 0 : 600);
+  }
+  function loop() { clearInterval(timer); if (!reduce) timer = setInterval(function () { if (!paused && !document.hidden) show(i + 1); }, 9000); }
+  i = Math.floor(Math.random() * qs.length); tx.textContent = '“' + qs[i].text + '”'; by.textContent = qs[i].by;
+  st.addEventListener('mouseenter', function () { paused = true; });
+  st.addEventListener('mouseleave', function () { paused = false; });
+  st.addEventListener('focusin', function () { paused = true; });
+  st.addEventListener('focusout', function () { paused = false; });
+  document.getElementById('qNext').addEventListener('click', function () { show(i + 1); loop(); });
+  loop();
+})();

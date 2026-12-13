@@ -46,6 +46,12 @@ def _load_opt(name, key):
     return D.get(key, [])
 
 
+QUOTES_CFG = {}
+_qp = os.path.join(ROOT, "content", "quotes.json")
+if os.path.exists(_qp):
+    with open(_qp, encoding="utf-8") as _qf:
+        QUOTES_CFG = json.load(_qf)
+BANNER = D.get("banner") or {}
 SLIDES_CFG = _load_opt("slides.json", "slides")
 DOCS_CFG = _load_opt("documents.json", "documents")
 SITE, PROFILE, CONTACT = D["site"], D["profile"], D["contact"]
@@ -529,7 +535,13 @@ def chrome_top(active, root):
     boot = ""
     if BOOT and active == "home" and root == "":
         boot = f'<div class="boot" id="boot" data-name="{esc(SITE["name"]).upper()}" aria-hidden="true"><pre id="bootText"></pre><p>Click or press any key to skip</p></div>\n'
+    ban = ""
+    if BANNER.get("enabled") and BANNER.get("text"):
+        ban = (f'<div class="evt-banner no-print" id="evtBanner" hidden data-from="{esc(BANNER.get("from",""))}" data-to="{esc(BANNER.get("to",""))}" role="status">'
+               f'<span class="evt-flag" aria-hidden="true"></span><span>{esc(BANNER["text"])}</span>'
+               f'<button type="button" id="evtClose" aria-label="Dismiss banner">&times;</button></div>\n')
     return f"""{boot}{bg}<a class="skip" href="#main">Skip to content</a>
+{ban}
 <div class="strip"><div class="wrap strip-in">
   <span class="led ok"></span><span>Online</span><span class="sep">|</span>
   <span>Dhaka UTC+6 <b id="clock">--:--:--</b></span><span class="sep hide-sm">|</span>
@@ -713,6 +725,14 @@ def page_home(posts):
     if h_html.endswith("Invisible."):
         h_html = h_html[:-len("Invisible.")] + "<em>Invisible.</em>"
     av_big = (f'<img src="assets/images/{esc(PHOTO)}" alt="{esc(PROFILE.get("photo_alt", ""))}" width="144" height="180">' if PHOTO else av)
+    qs = QUOTES_CFG.get("quotes") or []
+    quote_html = ""
+    if qs and QUOTES_CFG.get("show", True):
+        q0 = qs[0]
+        quote_html = (f'<figure class="quote-strip" id="quoteStrip" data-quotes="{esc(json.dumps(qs, ensure_ascii=False))}">'
+                      f'<blockquote id="qText">&ldquo;{esc(q0["text"])}&rdquo;</blockquote>'
+                      f'<figcaption id="qBy">{esc(q0["by"])}</figcaption>'
+                      f'<button type="button" class="qnext" id="qNext" aria-label="Next quote">&rsaquo;</button></figure>')
     hero2 = f"""<section class="hero2" aria-labelledby="heroTitle">
   <div class="hero2-text">
     <div class="h2-by"><span class="h2-photo">{av_big}</span><span><b>{esc(SITE['name'])}</b><br>{esc(PROFILE['role'])} &middot; {esc(PROFILE.get('affiliation',''))}</span></div>
@@ -734,6 +754,7 @@ def page_home(posts):
     {panel("Research map", mapbody, meta=f"{len(AREAS)} areas", led="info")}
   </div>
   {tiles}
+  {quote_html}
 </div>
 {bench}
 {bottom_html}
