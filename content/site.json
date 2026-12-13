@@ -32,7 +32,7 @@
       "id": "antenna",
       "icon": "ris",
       "title": "Antennas and Metasurfaces",
-      "stage": "Active",
+      "stage": "Experienced",
       "summary": "Design and simulation of antennas, RIS metasurfaces, and microwave components across frequency bands—covering impedance matching, electromagnetic simulation, and VNA/horn-antenna measurement workflows.",
       "readouts": [
         {
@@ -54,7 +54,8 @@
       "links": [
         "pub-iciset",
         "proj-lna-ris"
-      ]
+      ],
+      "short": "Metasurfaces & Electromagnetics"
     },
     {
       "id": "channel",
@@ -82,13 +83,14 @@
       "links": [
         "pub-marscon",
         "pub-qpain"
-      ]
+      ],
+      "short": "Wireless Communications"
     },
     {
       "id": "fso",
       "icon": "laser",
       "title": "Free-Space Optical Communication",
-      "stage": "Exploring",
+      "stage": "Current Research",
       "summary": "Modeling terrestrial free-space optical and underwater optical wireless (UWOC) links under atmospheric turbulence, fog, turbidity, and pointing errors for UAV and AUV scenarios, evaluated via BER, eye diagrams, SNR, and outage probability.",
       "readouts": [
         {
@@ -107,13 +109,14 @@
         "Adv. Optical Fibre Comm. (EEE 6702)",
         "Optical Fiber Comm. (EEE 4175)"
       ],
-      "links": []
+      "links": [],
+      "short": "Free-Space Optical Communication"
     },
     {
       "id": "rfic",
       "icon": "antenna",
       "title": "RFIC Design",
-      "stage": "Growing",
+      "stage": "Exploring",
       "summary": "Transistor-level silicon RF front-end building blocks—including low-noise amplifiers, mixers, and oscillators—evaluated through S-parameters, stability/Smith-chart load analysis, noise figure, and linearity.",
       "readouts": [
         {
@@ -138,13 +141,14 @@
         "Advanced Microwave and RF Engineering (EEE 6703)",
         "Compound Semiconductor Devices (EEE 6301)"
       ],
-      "links": []
+      "links": [],
+      "short": "RFIC Design"
     },
     {
       "id": "analog",
       "icon": "chip",
       "title": "Analog IC Design",
-      "stage": "Active",
+      "stage": "Developing",
       "summary": "Design and verification of CMOS VCOs, LDOs, op-amps, and biasing circuits across process nodes—covering analytical sizing, schematic simulation, PVT corners, physical layout, and post-layout analysis to GDSII.",
       "readouts": [
         {
@@ -176,7 +180,8 @@
         "proj-opamp",
         "proj-bandgap"
       ],
-      "post": "load-regulation-pmos-ldo"
+      "post": "load-regulation-pmos-ldo",
+      "short": "Analog IC Design"
     }
   ],
   "news": [
