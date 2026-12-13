@@ -1,21 +1,21 @@
 {
-  "site": {
+"site": {
     "name": "Md. Nujratul Haque",
-    "title": "Md. Nujratul Haque | Electrical & Electronic Engineering Research",
-    "description": "Portfolio of Md. Nujratul Haque, MSc researcher in Electrical and Electronic Engineering covering analog and RFIC design, antennas and metasurfaces, wireless channels, and free-space optical communications."
+    "title": "Md. Nujratul Haque | Researcher | Electrical & Electronic Engineering",
+    "description": "Portfolio of Md. Nujratul Haque (Shaikat), Electrical and Electronic Engineering researcher and designer in Dhaka working across wireless and optical communications, analog/RFIC design, and electromagnetics."
   },
   "profile": {
-    "role": "Researcher · Electrical and Electronic Engineering",
-    "affiliation": "",
+    "role": "Electrical & Electronic Engineering",
+    "affiliation": "Ahsanullah University of Science and Technology (AUST)",
     "location": "Dhaka, Bangladesh",
     "supervisor": "",
-    "status": "Open to PhD positions in Wireless/Optical Communication, RF/Electromagnetics & Analog/RF IC Design  ",
+    "status": "Open to PhD positions in Wireless/Optical Communication, RF/Electromagnetics & Analog/RF IC Design",
     "photo": "",
     "photo_alt": "Portrait of Shaikat",
-    "intro": "Researcher in Electrical and Electronic Engineering working across analog and RFIC design, antennas and metasurfaces, wireless channel modeling, and free-space optical communications.",
+    "intro": "Electrical and electronic engineer in Dhaka working across wireless and optical communications, analog/RF IC design, and RF/electromagnetics.",
     "bio": [
-      "I am an MSc researcher in Electrical and Electronic Engineering at Ahsanullah University of Science and Technology (AUST) in Dhaka. My work spans analog IC and RFIC design, antennas and metasurfaces, wireless communication and channel modeling, and free-space optical communications.",
-      "Across circuit and system studies, I combine analytical modeling and relevant coursework with tools such as Cadence Virtuoso, Calibre, Keysight ADS, CST, HFSS, OptiSystem, MATLAB, and NYUSIM to turn theoretical models into verified designs and technical write-ups."
+      "I hold a B.Sc. in Electrical and Electronic Engineering and am currently pursuing an M.Sc. at Ahsanullah University of Science and Technology (AUST) in Dhaka, with technical work spanning wireless channels, optical fibers and FSO, analog/RF IC design, and antennas.",
+      "Across circuit and system studies, I pair analytical modeling and simulation workflows—including Cadence Virtuoso, Calibre, Xschem/Ngspice, ADS, MATLAB and COMSOL with structured technical documentation."
     ]
   },
   "headline": [],
@@ -417,7 +417,7 @@
     }
   ],
   "cv": {
-    "summary": "MSc researcher in Electrical and Electronic Engineering working across analog and RFIC design, antennas and metasurfaces, wireless channel modeling, and free-space optical communications.",
+    "summary": "MSc  in Electrical and Electronic Engineering working across analog and RFIC design, antennas and metasurfaces, wireless channel modeling, and free-space optical communications.",
     "education": [
       {
         "title": "MSc in Electrical and Electronic Engineering",
