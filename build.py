@@ -697,7 +697,7 @@ def page_home(posts):
     for a in AREAS:
         stage = ""
         areas += f"""<section class="panel px"><div class="panel-head"><span class="led info"></span><h2>{esc(a['id'])}</h2>{stage}</div>
-<div class="panel-body"><div class="area-head">{icon(a['icon'])}<h3>{esc(a['title'])}</h3></div>
+<div class="panel-body"><div class="area-top">{icon(a['icon'])}{stage_pill(a.get('stage'))}</div><h3 class="area-title">{esc(a['title'])}</h3>
 <p>{esc(a['summary'])}</p>
 <div class="readouts">{''.join(readout(r) for r in a['readouts'][:2])}</div>
 <ul class="links"><li><a href="research.html#{a['id']}">Open research bench</a></li></ul></div></section>"""
@@ -841,8 +841,8 @@ def page_research():
                    if a.get("coursework") else "")
         blocks += f"""<section class="panel px" id="{a['id']}"><div class="panel-head"><span class="led info"></span><h2>{esc(a['id'])}</h2>{stage}</div>
 <div class="panel-body"><div class="grid g-2" style="gap:24px;align-items:start">
-<div><div class="area-head">{icon(a['icon'])}<h3>{esc(a['title'])}</h3>{stage_pill(a.get('stage'))}</div><p>{esc(a['summary'])}</p>{chips(a.get('keywords'))}{cw_html}{rel_html}</div>
-<div class="readouts">{''.join(readout(r) for r in a['readouts'])}</div></div></div></section>"""
+<div><div class="area-head">{icon(a['icon'])}<h3>{esc(a['title'])}</h3></div><p>{esc(a['summary'])}</p>{chips(a.get('keywords'))}{cw_html}{rel_html}</div>
+<div class="area-side"><div class="stage-right">{stage_pill(a.get('stage'))}</div><div class="readouts">{''.join(readout(r) for r in a['readouts'])}</div></div></div></div></section>"""
     ov = "".join(f'<li><a href="#{esc(a["id"])}"><span class="ov-name">{esc(a.get("short") or a["title"])}</span>{stage_pill(a.get("stage"))}</a></li>' for a in AREAS)
     overview = f'<nav class="area-ov" aria-label="Research areas at a glance"><ul>{ov}</ul></nav>'
     body = f"""<div class="page-pad"><h1 class="page-title">Research</h1>
