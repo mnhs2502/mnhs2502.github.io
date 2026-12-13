@@ -516,3 +516,10 @@ body[data-ph="0"] .panel-head:has(a) h2, body[data-ph="0"] .panel-head:has(a) .l
 .ov-name{min-width:0}
 .area-head{flex-wrap:wrap}
 .area-head .stage{margin-left:auto}
+.area-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.area-top svg{width:26px;height:26px;color:var(--accent);flex:none}
+.area-top .stage{margin-left:auto}
+.area-title{margin:0 0 10px;font-family:var(--font-head);font-size:15px;font-weight:600;letter-spacing:.04em}
+.area-side{display:flex;flex-direction:column;gap:12px;min-width:0}
+.stage-right{display:flex;justify-content:flex-end}
+.area-head .stage{margin-left:0}
