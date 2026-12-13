@@ -712,9 +712,10 @@ def page_home(posts):
     h_html = esc(h_head)
     if h_html.endswith("Invisible."):
         h_html = h_html[:-len("Invisible.")] + "<em>Invisible.</em>"
+    av_big = (f'<img src="assets/images/{esc(PHOTO)}" alt="{esc(PROFILE.get("photo_alt", ""))}" width="144" height="180">' if PHOTO else av)
     hero2 = f"""<section class="hero2" aria-labelledby="heroTitle">
   <div class="hero2-text">
-    <div class="h2-by"><span class="avatar sm">{av}</span><span><b>{esc(SITE['name'])}</b><br>{esc(PROFILE['role'])} &middot; {esc(PROFILE.get('affiliation',''))}</span></div>
+    <div class="h2-by"><span class="h2-photo">{av_big}</span><span><b>{esc(SITE['name'])}</b><br>{esc(PROFILE['role'])} &middot; {esc(PROFILE.get('affiliation',''))}</span></div>
     <h1 id="heroTitle">{h_html}</h1>
     <p class="h2-tag">{esc(h_tag)}</p>
     {intro}

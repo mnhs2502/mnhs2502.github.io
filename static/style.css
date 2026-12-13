@@ -477,3 +477,8 @@ body[data-ph="0"] .panel-head:has(a) h2, body[data-ph="0"] .panel-head:has(a) .l
 .hero2 h1{text-transform:none}
 .hero2-viz canvas{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 16%);mask-image:linear-gradient(90deg,transparent 0,#000 16%)}
 @media (max-width:860px){.hero2-viz canvas{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 12%);mask-image:linear-gradient(180deg,transparent 0,#000 12%)}}
+.h2-by{align-items:flex-end;gap:16px}
+.h2-photo{flex:none;width:112px;height:140px;padding:3px;border:1px solid rgba(92,212,255,.6);background:rgba(92,212,255,.08);
+ clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);box-shadow:0 0 28px rgba(92,212,255,.18)}
+.h2-photo img,.h2-photo svg{width:100%;height:100%;object-fit:cover;object-position:50% 20%;display:block;image-rendering:auto}
+@media (max-width:860px){.h2-photo{width:92px;height:115px}}
