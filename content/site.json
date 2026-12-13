@@ -52,7 +52,7 @@
         "Microwave Engineering (EEE 4173)"
       ],
       "links": [
-        "pub-icece",
+        "pub-iciset",
         "proj-lna-ris"
       ]
     },
@@ -80,7 +80,8 @@
         "Mobile Cellular Communication (EEE 4273)"
       ],
       "links": [
-        "pub-marscon"
+        "pub-marscon",
+        "pub-qpain"
       ]
     },
     {
@@ -192,7 +193,7 @@
       "text": "Sat for the Exam of Semester Final. Compound Semiconductor Devices. Such a Boring Course!!"
     }
   ],
-   "publications": [
+  "publications": [
     {
       "id": "pub-marscon",
       "code": "P-01",
@@ -200,16 +201,16 @@
       "authors": "Md. Nujratul Haque, Faiyaz Mohammad Akbar, Bobby Barua",
       "venue": "IEEE MARSCON 2026",
       "year": "2026",
-      "type": "Conference paper",
-      "status": "accepted",
+      "type": "Conference paper (IEEE Xplore listing pending)",
+      "status": "published",
       "summary": "Evaluates 24 GHz and 100 GHz channel characteristics and SISO versus MIMO spectral efficiency in urban microcell environments using NYUSIM channel realizations and MATLAB.",
-      "abstract": "",
+      "abstract": "This paper investigates the impact of carrier frequency on propagation characteristics and MIMO performance in an Urban Micro (UMi) line-of-sight (LOS) scenario using the NYUSIM channel model. Channel behavior is analyzed at 24 GHz and 100 GHz for a fixed 100 m transmitter–receiver link across multiple independent realizations. Temporal characteristics are evaluated through representative Power Delay Profiles (PDPs) and RMS delay spread, while received power statistics capture large-scale propagation effects. Results show that increasing frequency significantly reduces multipath richness, leading to a sparse, LOS-dominated channel at 100 GHz with 12.76 dB higher path loss and increased delay spread variability. A 4 × 4 MIMO system evaluated under identical spatial conditions exhibits increased spatial correlation, reduced channel gain, and limited multiplexing capability at higher frequency, where effective rank drops from 3.82 to 2.55. A normalized SISO (1 × 1) baseline confirms that this performance gap is driven by spatial channel structure rather than single-link propagation differences. Consequently, spectral efficiency at 100 GHz is reduced by approximately 36% compared to 24 GHz. These findings highlight a spatial bottleneck in high-frequency LOS environments and emphasize the need for advanced design strategies in future 6G systems.",
       "links": {
         "pdf": "",
         "doi": "",
         "code": ""
       },
-      "bibtex_key": ""
+      "bibtex_key": "haque2026marscon"
     },
     {
       "id": "pub-qpain",
@@ -220,14 +221,14 @@
       "year": "2025",
       "type": "Conference paper",
       "status": "published",
-      "summary": "",
-      "abstract": "",
+      "summary": "Compares propagation at 4.7, 8.2 and 15.2 GHz in UMi, UMa and RMa non-line-of-sight scenarios, using 25 NYUSIM simulations per case: received power, directional path loss, RMS delay spread and power delay profiles.",
+      "abstract": "The rapid advancement of wireless applications demands increasingly robust and high-capacity wireless infrastructure that exceeds the capabilities of current 5G systems. As 6G emerges, identifying optimal frequency bands for various deployment environments becomes crucial. This paper evaluates the propagation characteristics of three candidate 6G frequency bands, 4.7 GHz, 8.2 GHz, and 15.2 GHz across three deployment scenarios: Urban Micro (UMi), Urban Macro (UMa), and Rural Macro (RMa) under non-line-of-sight (NLOS) conditions. Using the NYUSIM stochastic channel simulator, 25 simulations were conducted for each frequency and scenario to analyze key parameters such as received power, directional path loss, root mean square (RMS) delay spread, and representative power delay profiles (PDPs). The results indicate that lower frequencies, such as 4.7 GHz, offer stronger received power and more favorable propagation across all environments, while higher frequencies experience greater attenuation and fewer multipath components, particularly in rural areas. The representative PDPs show increased multipath richness in urban environments, while rural areas exhibit significantly fewer components. These findings provide valuable insights for frequency planning and deployment strategies in future 6G systems.",
       "links": {
         "pdf": "",
         "doi": "https://doi.org/10.1109/QPAIN66474.2025.11171922",
         "code": ""
       },
-      "bibtex_key": ""
+      "bibtex_key": "haque2025qpain"
     },
     {
       "id": "pub-iciset",
@@ -239,13 +240,13 @@
       "type": "Conference paper",
       "status": "published",
       "summary": "This paper presents a reflective metasurface polarization converter featuring a metallic circle split into four segments by a 45° cross-shaped gap over a dielectric and ground layer. It converts linearly polarized waves into orthogonal linear waves (7.85–8.33 GHz, 14.95–17.8 GHz) and circularly polarized waves (7.385–7.63 GHz, 8.645–10.11 GHz, 11.13–14.035 GHz) with high efficiency and angular stability up to 30°.",
-      "abstract": "",
+      "abstract": "This paper presents a design for a metasurface-based polarization converter. The converter features a metallic circle intersected by a gap of a 45° inclined cross, creating four quadrant-like segments, along with an intermediate dielectric layer and a bottom metal layer. This configuration allows for both linear cross-polarization and linear-to-circular polarization conversion. Simulations indicate that the converter effectively transforms a linearly polarized incident wave into its orthogonal counterpart within frequency bands of 7.85 GHz to 8.33 GHz and 14.95 GHz to 17.8 GHz, and into a circularly polarized wave within the ranges of 7.385 GHz to 7.63 GHz, 8.645 GHz to 10.11 GHz, and 11.13 GHz to 14.035 GHz. The design maintains moderate angular stability up to 30° oblique incidence while achieving high efficiency, demonstrating its practical applicability. The proposed metasurface is suitable for use in electromagnetic measurements, stealth technology, antenna designs and sensor applications. Additionally, this configuration can be adjusted to create wideband polarization converters for different frequency bands.",
       "links": {
         "pdf": "",
         "doi": "https://doi.org/10.1109/ICISET62123.2024.10941415",
         "code": ""
       },
-      "bibtex_key": ""
+      "bibtex_key": "haque2024iciset"
     }
   ],
   "projects": [
@@ -443,14 +444,14 @@
         "detail": ""
       }
     ],
-     "Training": [
+    "Training": [
       {
         "title": "Certificate in Analog VLSI Circuit and Layout Design",
         "place": "BRAC University",
         "period": "16 weeks, 2026",
         "detail": "Schematic design, gm/ID characterization, custom layout, DRC/LVS physical verification in Calibre, and GDSII tapeout flow."
       }
-     ],
+    ],
     "tools": [
       {
         "domain": "Simulation & Modeling",

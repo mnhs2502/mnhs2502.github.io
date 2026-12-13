@@ -11,7 +11,7 @@
       ],
       "keywords": ["Smith chart", "Impedance matching", "Metasurfaces", "RIS", "VNA"],
       "coursework": ["Advanced Microwave and RF Engineering (EEE 6703)", "Microwave Engineering (EEE 4173)"],
-      "links": ["pub-icece", "proj-lna-ris"]
+      "links": ["pub-iciset", "proj-lna-ris"]
     },
     {
       "id": "channel",
@@ -24,7 +24,7 @@
       ],
       "keywords": ["MIMO", "Spectral efficiency", "UMi / UMa / RMa", "Multipath", "NYUSIM"],
       "coursework": ["Digital Satellite Communication (EEE 6724)", "Mobile Cellular Communication (EEE 4273)"],
-      "links": ["pub-marscon"]
+      "links": ["pub-marscon", "pub-qpain"]
     },
     {
       "id": "fso",

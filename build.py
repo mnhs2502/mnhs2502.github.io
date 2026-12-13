@@ -508,6 +508,7 @@ def head(title, desc, root):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="{FONT_URL}">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,wght@0,300;0,400;1,300;1,400&display=swap">
 <link rel="stylesheet" href="{root}assets/style.css">
 {DESIGN_STYLE}
 <script>try{{var d=document.documentElement;if(sessionStorage.getItem('booted')||matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('no-boot');if(localStorage.getItem('crt')==='1')d.classList.add('crt')}}catch(e){{}}</script>
@@ -555,6 +556,7 @@ def chrome_bottom(root):
 {BG_SCRIPT}<script src="{root}assets/site.js"></script>
 <script src="{root}assets/extras.js"></script>
 <script src="{root}assets/lab.js"></script>
+<script src="{root}assets/hero.js"></script>
 </body>
 </html>
 """
@@ -599,12 +601,15 @@ def link_to(rid, root=""):
 
 # ---------------------------------------------------------------- publications
 def bibtex(p):
-    lines = [f"@inproceedings{{{p.get('bibtex_key', p['id'])},"]
+    lines = [f"@inproceedings{{{p.get('bibtex_key') or p['id']},"]
     if p.get("authors"):
         lines.append(f"  author = {{{p['authors']}}},")
     else:
         lines.append("  % author = {add authors},")
     lines += [f"  title = {{{p['title']}}},", f"  booktitle = {{{p['venue']}}},", f"  year = {{{p['year']}}},"]
+    doi = re.sub(r"^https?://(dx\.)?doi\.org/", "", p.get("links", {}).get("doi", ""))
+    if doi:
+        lines.append(f"  doi = {{{doi}}},")
     if p["status"] != "published":
         lines.append(f"  note = {{{STATUS[p['status']][1]}}}")
     else:
@@ -698,9 +703,33 @@ def page_home(posts):
     bench = ""
     if SHOW.get("research_bench", True):
         bench = sec_title("Research bench", f"{len(AREAS)} areas") + f'<div class="grid g-areas">{areas}</div>'
+    bio_v = PROFILE.get("bio")
+    bio = "".join(f"<p>{esc(x)}</p>" for x in bio_v if x) if isinstance(bio_v, list) else (f"<p>{esc(bio_v)}</p>" if bio_v else "")
+    prof_body = f'{bio}<div class="row"><a class="btn primary" href="publications.html">Papers</a><a class="btn" href="about.html">About</a><a class="btn" href="contact.html">Contact</a></div>'
+    chips = "".join(f'<a class="hchip" href="research.html#{esc(a["id"])}">{esc(a["title"])}</a>' for a in AREAS)
+    h_head = PROFILE.get("headline") or "Engineering the Invisible."
+    h_tag = PROFILE.get("tagline") or "Signals. Waves. Circuits."
+    h_html = esc(h_head)
+    if h_html.endswith("Invisible."):
+        h_html = h_html[:-len("Invisible.")] + "<em>Invisible.</em>"
+    hero2 = f"""<section class="hero2" aria-labelledby="heroTitle">
+  <div class="hero2-text">
+    <div class="h2-by"><span class="avatar sm">{av}</span><span><b>{esc(SITE['name'])}</b><br>{esc(PROFILE['role'])} &middot; {esc(PROFILE.get('affiliation',''))}</span></div>
+    <h1 id="heroTitle">{h_html}</h1>
+    <p class="h2-tag">{esc(h_tag)}</p>
+    {intro}
+    <div class="h2-chips" aria-label="Research interests">{chips}</div>
+    <div class="row"><a class="btn primary" href="research.html">Explore Research</a><a class="btn" href="cv.html">View CV</a></div>
+    {status}
+  </div>
+  <div class="hero2-viz" id="heroViz" role="img" aria-label="Animated illustration: electromagnetic wavefronts spreading from an antenna, a free-space optical beam between two terminals, and integrated-circuit traces carrying light pulses.">
+    <canvas id="heroCv" aria-hidden="true"></canvas>
+  </div>
+</section>"""
     body = f"""<div class="page-pad stack">
+  {hero2}
   <div class="grid g-hero">
-    {panel("SYS // Profile", hero, meta=esc(PROFILE['location']), led="ok")}
+    {panel("Profile", prof_body, meta=esc(PROFILE['location']), led="ok")}
     {panel("Research map", mapbody, meta=f"{len(AREAS)} areas", led="info")}
   </div>
   {tiles}
@@ -843,20 +872,20 @@ def page_about():
 
 
 def page_publications():
-    toolbar = """<div class="toolbar"><input id="q" type="search" placeholder="Search title, venue, year" aria-label="Search publications">
-<button class="chip-btn" type="button" data-filter="all" aria-pressed="true">All</button>
-<button class="chip-btn" type="button" data-filter="accepted" aria-pressed="false">Accepted</button>
-<button class="chip-btn" type="button" data-filter="in_prep" aria-pressed="false">In preparation</button>
+    present = [k for k in ("published", "accepted", "in_prep", "submitted") if any(p["status"] == k for p in PUBS)]
+    fbtn = "".join(f'<button class="chip-btn" type="button" data-filter="{k}" aria-pressed="false">{STATUS[k][1]}</button>' for k in present) if len(present) > 1 else ""
+    toolbar = f"""<div class="toolbar"><input id="q" type="search" placeholder="Search title, venue, year" aria-label="Search publications">
+<button class="chip-btn" type="button" data-filter="all" aria-pressed="true">All</button>{fbtn}
 <span class="count" id="count"></span></div>"""
     recs = "".join(pub_record(p) for p in PUBS) + '<div class="empty" id="none" hidden>No records match.</div>'
     body = f"""<div class="page-pad"><h1 class="page-title">Papers</h1>
-<p class="lede">Conference papers and manuscripts. Each record has a BibTeX entry you can copy.</p></div>
+<p class="lede">Published conference papers. Each record has an abstract, a DOI link where available and a BibTeX entry you can copy.</p></div>
 <div class="stack">
 {panel("Filter", toolbar, led="info")}
 <section class="panel px"><div class="panel-head"><span class="led ok"></span><h2>Register</h2><span class="ph-meta">{len(PUBS)} total</span></div><div>{recs}</div></section>
 </div>"""
     write("publications.html", "publications", "Papers | " + SITE["name"],
-          "Conference papers on mmWave MIMO channels and LNA design for RIS-assisted systems.", body)
+          "Conference papers on 6G channel modeling, MIMO performance and metasurface polarization converters.", body)
 
 
 def gallery_html(p, root):
@@ -1000,6 +1029,7 @@ def page_cv():
         return '<ul class="cvl">' + "".join(f"<li>{esc(x)}</li>" for x in items) + "</ul>"
     edu = tl(CV["education"])
     teach = tl(CV.get("teaching", []))
+    train = tl(CV.get("Training") or CV.get("training") or [])
     projs = "".join(f'<p class="cv-line"><span class="mono">{esc(p["code"])}</span><strong>{esc(p["title"])}</strong>. {esc(p["summary"])}</p>' for p in PROJS)
     th = CV.get("thesis")
     thesis = (f'<p class="cv-line"><span class="mono">THESIS</span><strong>{esc(th["title"])}</strong>. {esc(th["detail"])}</p>') if th else ""
@@ -1017,7 +1047,10 @@ def page_cv():
 <div class="stack">
 {panel("Summary", summary, led="ok")}
 <div class="grid g-2">
-  {panel("Education and training", edu, led="info")}
+  <div class="stack">
+    {panel("Education", edu, led="info")}
+    {panel("Training", train, led="info") if (CV.get("Training") or CV.get("training")) else ""}
+  </div>
   <div class="stack">
     {panel("Research interests", bullets(CV.get("interests", [])), led="ok")}
     {panel("Memberships", bullets(CV.get("memberships", [])), led="info")}
