@@ -585,7 +585,7 @@ def banner_html(root):
             + f'<h2 class="vd-title" lang="bn">{esc(title_bn)}</h2>\n'
             + (f'<p class="vd-sub" lang="bn">{esc(sub_bn)}</p>\n' if sub_bn else "")
             + (f'<p class="vd-en">{esc(b["text"])}</p>\n' if b.get("text") else "")
-            + '</div>\n</div>\n<div class="vd-stripe" aria-hidden="true"></div>\n</section>\n')
+            + '</div>\n</div>\n<button type="button" class="vd-close" id="evtClose" aria-label="Close banner" title="Close">&times;</button>\n<div class="vd-stripe" aria-hidden="true"></div>\n</section>\n')
 
 
 
@@ -914,13 +914,8 @@ def page_research():
 <div class="panel-body"><div class="grid g-2" style="gap:24px;align-items:start">
 <div><div class="area-head">{icon(a['icon'])}<h3>{esc(a['title'])}</h3></div><p>{esc(a['summary'])}</p>{chips(a.get('keywords'))}{cw_html}{rel_html}</div>
 <div class="area-side"><div class="readouts">{''.join(readout(r) for r in a['readouts'])}</div></div></div></div></section>"""
-    ov = "".join(f'<li><a href="#{esc(a["id"])}"><span class="ov-name">{esc(a.get("short") or a["title"])}</span>{status_tag(a)}</a></li>' for a in AREAS)
-    overview = (f'<nav class="area-ov" aria-label="Research areas at a glance"><ul>{ov}</ul></nav>'
-                '<p class="stag-key" aria-hidden="true"><span class="stag ok"><i></i>Current</span><span class="stag wip"><i></i>In development</span>'
-                '<span class="stag info"><i></i>Experience</span><span class="stag mute"><i></i>Interest</span></p>')
     body = f"""<div class="page-pad"><h1 class="page-title">Research</h1>
 <p class="lede">Five areas that meet at the receiver front end: antennas, channels, optical links, RF circuits and analog circuits.</p></div>
-{overview}
 <div class="stack">{blocks}</div>
 {sec_title("Interactive benches")}
 {bench_grid()}"""
