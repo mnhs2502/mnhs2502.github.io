@@ -260,3 +260,27 @@
   document.getElementById('qNext').addEventListener('click', function () { show(i + 1); loop(); });
   loop();
 })();
+
+
+/* Sticky menu bar: slides away when scrolling down, returns when scrolling up, near the top, or on keyboard focus */
+(function () {
+  'use strict';
+  var bar = document.querySelector('.bar');
+  if (!bar) return;
+  var last = window.pageYOffset || 0, ticking = false, DELTA = 8, TOP = 80;
+  function show() { bar.classList.remove('bar-hide'); }
+  function hide() { bar.classList.add('bar-hide'); }
+  function update() {
+    ticking = false;
+    var y = Math.max(0, window.pageYOffset || 0);
+    if (y < TOP) { show(); last = y; return; }
+    if (Math.abs(y - last) < DELTA) return;
+    if (y > last) hide(); else show();
+    last = y;
+  }
+  window.addEventListener('scroll', function () {
+    if (!ticking) { ticking = true; requestAnimationFrame(update); }
+  }, { passive: true });
+  bar.addEventListener('focusin', show);
+  window.addEventListener('keydown', function (e) { if (e.key === 'Tab') show(); });
+})();
