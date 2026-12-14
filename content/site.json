@@ -1,3 +1,4 @@
+{
   "site": {
     "name": "Md. Nujratul Haque",
     "title": "Md. Nujratul Haque | Electrical & Electronic Engineering",
@@ -11,7 +12,7 @@
     "status": "Open to PhD positions in Wireless/Optical Communication, RF/Electromagnetics & Analog/RF IC Design",
     "photo": "",
     "photo_alt": "Portrait of Shaikat",
-    "intro": "Electrical and electronic engineer in Dhaka working across wireless and optical communications, analog/RF IC design, and RF/electromagnetics.",
+    "intro": "Electrical and electronic engineer in Dhaka working across wireless and optical communications, analog/RFIC design, and RF/electromagnetics.",
     "bio": [
       "I hold a BSc in Electrical and Electronic Engineering and am currently pursuing an MSc at Ahsanullah University of Science and Technology (AUST) in Dhaka, with technical work spanning wireless channels, optical fibers and FSO, analog/RF IC design, and antennas.",
       "Across circuit and system studies, I pair analytical modeling and simulation workflows—including Cadence Virtuoso, Calibre, Xschem/Ngspice, MATLAB, COMSOL, and NYUSIM—with structured technical documentation."
@@ -170,8 +171,8 @@
         "KLayout"
       ],
       "coursework": [
-        "Electr. I, II (EEE 2103, 2203)",
-        "Pros. & Fab. Tech. (EEE 4131)"
+        "Electronics I, II (EEE 2103, 2203)",
+        "Process & Fab. Tech. (EEE 4131)"
       ],
       "links": [
         "proj-ldo",
@@ -186,15 +187,15 @@
   "news": [
     {
       "date": "08-12-2026",
-      "text": "Have Confirmed My Graduate Thesis Supervisor and Project."
+      "text": "Confirmed my MSc thesis supervisor and research direction."
     },
     {
       "date": "26-11-2026",
-      "text": "End of 2nd Semester of My M.Sc. Journey. Yeeeee!!!"
+      "text": "Completed the second semester of MSc coursework at AUST."
     },
     {
       "date": "04-11-2026",
-      "text": "Sat for the Exam of Semester Final. Compound Semiconductor Devices. Such a Boring Course!!"
+      "text": "Completed the final examination for Compound Semiconductor Devices (EEE 6301)."
     }
   ],
   "publications": [
@@ -427,7 +428,7 @@
         "title": "MSc in Electrical and Electronic Engineering",
         "place": "Ahsanullah University of Science and Technology (AUST), Dhaka",
         "period": "Dec 2025 to present",
-        "detail": "Supervised by Prof. A.K.M. Baki. Coursework: Advanced Microwave and RF Engineering (EEE 6703), Digital Satellite Communication (EEE 6724), Advanced Optical Fibre Communication (EEE 6702), Compound Semiconductor Devices (EEE 6301), E & M Properties of Materials (EEE 6341) and Environmental Impact of Generation of Electrical Energy (EEE 6513)."
+        "detail": "Coursework: Advanced Microwave and RF Engineering (EEE 6703), Digital Satellite Communication (EEE 6724), Advanced Optical Fibre Communication (EEE 6702), Compound Semiconductor Devices (EEE 6301), E & M Properties of Materials (EEE 6341) and Environmental Impact of Generation of Electrical Energy (EEE 6513)."
       },
       {
         "title": "BSc in Electrical and Electronic Engineering",
@@ -448,7 +449,7 @@
         "detail": ""
       }
     ],
-    "Training": [
+    "training": [
       {
         "title": "Certificate in Analog VLSI Circuit and Layout Design",
         "place": "BRAC University",
@@ -516,7 +517,7 @@
         "Full HD-capable campus network designed in Cisco Packet Tracer."
       ],
       [
-        "Designing the Wiring of floor of 50ft. by 50ft. Using AutoCAD",
+        "Designing the Electrical Wiring of a 50 ft × 50 ft Floor Using AutoCAD",
         "Electrical wiring layout for a defined floor area in AutoCAD."
       ]
     ],
@@ -536,7 +537,7 @@
       "Member, IEEE Signal Processing Society and IEEE Communications Society, AUST Student Branch",
       "Senior Executive Member, AUST Innovation and Design Club",
       "Senior Executive Member, AUST Robotics Club",
-      "Actor and Performer, Theater (Arambag)"
+      "Actor and Performer, Theatre (Arambagh)"
     ],
     "interests": [
       "Analog and RF IC design",
