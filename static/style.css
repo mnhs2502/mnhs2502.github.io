@@ -484,20 +484,43 @@ body[data-ph="0"] .panel-head:has(a) h2, body[data-ph="0"] .panel-head:has(a) .l
 @media (max-width:860px){.h2-photo{width:92px;height:115px}}
 
 /* ===== Event banner and quote strip ===== */
-.evt-banner{display:flex;align-items:center;justify-content:center;gap:12px;padding:8px 44px 8px 16px;position:relative;text-align:center;
- background:linear-gradient(90deg,#006a4e,#0a8a63);color:#fff;font-size:14px;border-bottom:3px solid #f42a41}
-.evt-banner[hidden]{display:none}
-.evt-flag{width:22px;height:14px;flex:none;background:#006a4e;border:1px solid #fff;position:relative}
-.evt-flag::after{content:"";position:absolute;left:8px;top:2px;width:8px;height:8px;border-radius:50%;background:#f42a41}
-.evt-banner button{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:0;color:#fff;font-size:22px;line-height:1;cursor:pointer;padding:4px 8px}
-.evt-banner button:focus-visible{outline:2px solid #fff}
+/* Victory Day banner: full-width hero, shown only inside its date window */
+.vd-banner{position:relative;overflow:hidden;color:#fff;background:linear-gradient(100deg,#03231a 0%,#05382a 55%,#0a5a43 100%)}
+.vd-banner[hidden]{display:none}
+.vd-art{position:absolute;top:0;right:0;bottom:0;width:min(74%,1040px);z-index:0}
+.vd-art::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#04281e 0%,rgba(4,40,30,.8) 16%,rgba(4,40,30,0) 56%)}
+.vd-svg,.vd-photo{display:block;width:100%;height:100%}
+.vd-photo{object-fit:cover;object-position:50% 30%;filter:grayscale(1) contrast(1.08) brightness(.8);mix-blend-mode:luminosity;opacity:.7}
+.vd-in{position:relative;z-index:1;display:flex;align-items:center;gap:clamp(18px,3.4vw,44px);min-height:236px;padding-top:26px;padding-bottom:30px}
+.vd-flagwrap{position:relative;flex:none;display:flex;align-items:flex-start;width:clamp(96px,13vw,156px);padding-left:7px}
+.vd-pole{position:absolute;left:0;top:-14px;bottom:-60px;width:5px;border-radius:3px;background:linear-gradient(90deg,#e8e2d0,#a79f86);box-shadow:0 0 0 1px rgba(0,0,0,.3)}
+.vd-flagwave{position:relative;width:100%;transform-origin:0 50%;animation:vdWave 3.6s ease-in-out infinite;box-shadow:0 10px 26px -8px rgba(0,0,0,.6)}
+.vd-flagsvg{display:block;width:100%;height:auto}
+.vd-flagwave::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(90deg,rgba(255,255,255,0) 0,rgba(255,255,255,.12) 18px,rgba(0,0,0,.14) 34px,rgba(255,255,255,0) 52px);background-size:104px 100%;animation:vdFold 3.6s linear infinite}
+.vd-text{min-width:0;max-width:640px}
+.vd-kicker{margin:0 0 6px;font-family:"Hind Siliguri","Noto Sans Bengali",var(--font-body);font-weight:500;font-size:clamp(.88rem,1.6vw,1.05rem);letter-spacing:.02em;color:#ffcfc7}
+.vd-title{margin:0;font-family:"Noto Serif Bengali","Hind Siliguri","Noto Sans Bengali",serif;font-weight:800;font-size:clamp(2rem,5.2vw,3.5rem);line-height:1.35;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.35),0 0 32px rgba(244,42,65,.35)}
+.vd-sub{margin:6px 0 0;font-family:"Hind Siliguri","Noto Sans Bengali",var(--font-body);font-weight:400;font-size:clamp(.95rem,1.9vw,1.2rem);line-height:1.6;color:#e7f4ee;max-width:34em}
+.vd-en{display:inline-block;margin:14px 0 0;padding:5px 10px;border-left:3px solid #f42a41;background:rgba(0,0,0,.28);font-family:var(--font-mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:#d7e9e0}
+.vd-stripe{height:5px;background:linear-gradient(90deg,#f42a41 0 33.3%,#fff 33.3% 66.6%,#006a4e 66.6%);opacity:.95}
+.vd-svgflag{transform-box:fill-box;transform-origin:0 50%;animation:vdWaveSvg 3.6s ease-in-out infinite}
+@keyframes vdWave{0%,100%{transform:perspective(500px) rotateY(-14deg) skewY(-1.6deg)}50%{transform:perspective(500px) rotateY(9deg) skewY(1.6deg)}}
+@keyframes vdFold{to{background-position:104px 0}}
+@keyframes vdWaveSvg{0%,100%{transform:skewY(-4deg) scaleX(.97)}50%{transform:skewY(4deg) scaleX(1.02)}}
+@media (max-width:760px){
+ .vd-art{width:100%}
+ .vd-art::after{background:linear-gradient(90deg,rgba(4,40,30,.93) 0%,rgba(4,40,30,.55) 100%)}
+ .vd-in{min-height:0;gap:14px;padding-top:22px;padding-bottom:24px}
+ .vd-en{font-size:10.5px;letter-spacing:.08em}
+}
+@media (prefers-reduced-motion:reduce){.vd-flagwave,.vd-flagwave::after,.vd-svgflag{animation:none}}
 .quote-strip{position:relative;margin:0;padding:18px 54px 18px 22px;border:1px solid var(--line,rgba(120,160,200,.3));background:var(--panel,transparent);min-height:96px}
 .quote-strip blockquote{margin:0;font-family:"Newsreader","Iowan Old Style",Georgia,serif;font-size:clamp(1.05rem,2.2vw,1.4rem);line-height:1.45;font-style:italic;transition:opacity .6s}
 .quote-strip figcaption{margin-top:8px;font-family:var(--mono,monospace);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted,#8aa);transition:opacity .6s}
 .quote-strip.fade blockquote,.quote-strip.fade figcaption{opacity:0}
 .qnext{position:absolute;right:12px;top:50%;transform:translateY(-50%);width:32px;height:32px;border:1px solid var(--line,rgba(120,160,200,.4));background:transparent;color:inherit;font-size:20px;cursor:pointer}
 .qnext:hover{background:rgba(92,212,255,.15)}
-@media print{.evt-banner,.quote-strip{display:none}}
+@media print{.vd-banner,.quote-strip{display:none}}
 @media (prefers-reduced-motion:reduce){.quote-strip blockquote,.quote-strip figcaption{transition:none}}
 
 /* ===== Research areas at a glance, with status pills ===== */
@@ -523,3 +546,32 @@ body[data-ph="0"] .panel-head:has(a) h2, body[data-ph="0"] .panel-head:has(a) .l
 .area-side{display:flex;flex-direction:column;gap:12px;min-width:0}
 .stage-right{display:flex;justify-content:flex-end}
 .area-head .stage{margin-left:0}
+
+
+/* ===== Research status tags: glowing square + mono label (like an ONLINE indicator) ===== */
+.stag{--c:var(--muted);display:inline-flex;align-items:center;gap:8px;flex:none;font-family:var(--font-mono);font-size:11px;font-weight:500;line-height:1;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;color:var(--muted)}
+.stag i{display:block;width:9px;height:9px;flex:none;background:var(--c);box-shadow:0 0 9px 1px var(--c)}
+.stag.ok{--c:var(--ok)}
+.stag.wip{--c:var(--amber)}
+.stag.info{--c:var(--accent)}
+.stag.mute i{background:transparent;box-shadow:none;border:1.5px solid var(--c)}
+.stag.ok i,.stag.wip i{animation:stagPulse 2.6s ease-in-out infinite}
+@keyframes stagPulse{0%,100%{opacity:1;box-shadow:0 0 9px 1px var(--c)}50%{opacity:.6;box-shadow:0 0 3px 0 var(--c)}}
+.panel-head .stag{margin-left:auto}
+.area-ov .stag{font-size:11.5px}
+.stag-key{display:flex;flex-wrap:wrap;gap:8px 22px;margin:-6px 0 22px;padding:0 4px;opacity:.85}
+.stag-key .stag{font-size:10px}
+@media (max-width:520px){.panel-head .stag{letter-spacing:.08em;font-size:10px}.area-ov a{flex-wrap:wrap;gap:6px 16px}}
+
+/* ===== Small polish ===== */
+::selection{background:var(--accent);color:var(--accent-ink)}
+.g-areas .panel,.stack .panel{transition:border-color .2s,box-shadow .25s}
+.g-areas .panel:hover,.stack .panel:hover{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),0 10px 28px -14px var(--accent)}
+.area-ov a .ov-name{transition:color .15s}
+.area-ov a:hover .ov-name{color:var(--accent)}
+@media (prefers-reduced-motion:reduce){.stag i,.g-areas .panel,.stack .panel{animation:none;transition:none}}
+
+/* Keep the card header bar visible when it carries a status tag (the site hides plain header bars) */
+body[data-ph="0"] .panel-head:has(.stag){position:static;width:auto;height:auto;overflow:visible;clip:auto;padding:7px 14px;min-height:32px;border-bottom:2px solid var(--line);justify-content:flex-end}
+body[data-ph="0"] .panel-head:has(.stag) h2,body[data-ph="0"] .panel-head:has(.stag) .led{display:none}
+.area-ov{display:block;margin-left:0}
