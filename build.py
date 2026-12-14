@@ -498,6 +498,10 @@ NAV = [("home", "index.html", "Home"), ("about", "about.html", "About"), ("resea
        ("contact", "contact.html", "Contact")]
 
 
+BN_FONTS = ('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600&family=Noto+Serif+Bengali:wght@700;800&display=swap">'
+            if (BANNER.get("enabled") and (BANNER.get("text") or BANNER.get("title_bn"))) else "")
+
+
 def head(title, desc, root):
     return f"""<!doctype html>
 <html lang="en">
@@ -516,12 +520,73 @@ def head(title, desc, root):
 <link rel="stylesheet" href="{FONT_URL}">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,wght@0,300;0,400;1,300;1,400&display=swap">
 <link rel="stylesheet" href="{root}assets/style.css">
+{BN_FONTS}
 {DESIGN_STYLE}
 <script>try{{var d=document.documentElement;if(sessionStorage.getItem('booted')||matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('no-boot');if(localStorage.getItem('crt')==='1')d.classList.add('crt')}}catch(e){{}}</script>
 <script>try{{var t=localStorage.getItem('theme')||'{DEFAULT_THEME}';if(t!=='auto')document.documentElement.setAttribute('data-theme',t)}}catch(e){{}}</script>
 </head>
 <body{BODY_CLS}>
 """
+
+
+VD_ART = """<svg class="vd-svg" viewBox="0 0 900 260" preserveAspectRatio="xMaxYMax slice" aria-hidden="true" focusable="false">
+<defs>
+<linearGradient id="vdSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#04251c"/><stop offset=".62" stop-color="#0b5d45"/><stop offset="1" stop-color="#1f8052"/></linearGradient>
+<radialGradient id="vdGlow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ff6a45" stop-opacity=".8"/><stop offset=".42" stop-color="#f42a41" stop-opacity=".28"/><stop offset="1" stop-color="#f42a41" stop-opacity="0"/></radialGradient>
+<g id="vdBody"><circle cx="24" cy="10" r="7.5"/><path d="M13 20Q24 16 35 20L37 55H11Z"/><path d="M11 54H24L22 100H11Z"/><path d="M24 54H37L40 100H28Z"/></g>
+</defs>
+<rect width="900" height="260" fill="url(#vdSky)"/>
+<circle cx="700" cy="168" r="215" fill="url(#vdGlow)"/>
+<circle cx="700" cy="168" r="78" fill="#f42a41"/>
+<g fill="none" stroke="#ffd9c8" stroke-opacity=".75" stroke-width="1.8" stroke-linecap="round"><path d="M598 84q6-6 12 0q6-6 12 0"/><path d="M630 66q5-5 10 0q5-5 10 0"/><path d="M572 70q5-5 10 0q5-5 10 0"/></g>
+<path d="M0 198C70 186 130 194 200 188S330 184 420 192S560 186 640 194S790 188 900 192V260H0Z" fill="#06352a"/>
+<path d="M0 214C120 204 220 214 330 208S520 212 640 206S800 212 900 207V260H0Z" fill="#0a4a38"/>
+<ellipse cx="700" cy="222" rx="74" ry="5" fill="#f42a41" opacity=".28"/><ellipse cx="700" cy="229" rx="46" ry="3" fill="#f42a41" opacity=".2"/>
+<g stroke="#02150f" stroke-width="3.2" stroke-linecap="round" fill="none">
+<g transform="translate(520 205) scale(.55)"><path d="M0 0C3-40-1-80 6-120"/><path d="M6-120C-18-132-42-126-58-106M6-120C30-134 52-126 66-104M6-120C-4-142 14-152 34-150M6-120C-14-142-36-146-52-138"/></g>
+<g transform="translate(862 240) scale(.85)"><path d="M0 0C3-40-1-80 6-120"/><path d="M6-120C-18-132-42-126-58-106M6-120C30-134 52-126 66-104M6-120C-4-142 14-152 34-150M6-120C-14-142-36-146-52-138"/></g>
+</g>
+<path d="M0 238C150 230 300 242 450 237S700 241 900 236V260H0Z" fill="#021f18"/>
+<g fill="#02150f" stroke="#02150f">
+<use href="#vdBody" transform="translate(560 183) scale(.5)" stroke="none"/><use href="#vdBody" transform="translate(580 184) scale(.5)" stroke="none"/>
+<g transform="translate(640 138)"><use href="#vdBody" stroke="none"/><g fill="none" stroke-linecap="round"><path d="M34 22L38 48" stroke-width="5"/><path d="M14 22L11 46" stroke-width="5"/><path d="M10 14L38 62" stroke-width="3"/></g></g>
+<g transform="translate(690 138)"><use href="#vdBody" stroke="none"/><g fill="none" stroke-linecap="round"><path d="M34 22L44 2" stroke-width="5.5"/><path d="M14 22L9 46" stroke-width="5"/><path d="M24 0L36-2" stroke-width="6"/><path d="M36-2L72-9" stroke-width="3"/></g></g>
+<g transform="translate(745 138)"><use href="#vdBody" stroke="none"/><g fill="none" stroke-linecap="round"><path d="M34 24L44 36" stroke-width="5"/><path d="M14 22L10 46" stroke-width="5"/><path d="M44-80V102" stroke-width="2.6"/></g>
+<g class="vd-svgflag"><rect x="44" y="-80" width="84" height="50" fill="#006a4e" stroke="#fff" stroke-opacity=".65" stroke-width="1.2"/><circle cx="82" cy="-55" r="16.8" fill="#f42a41"/></g></g>
+<g transform="translate(800 153) scale(.85)"><use href="#vdBody" stroke="none"/><g fill="none" stroke-linecap="round"><path d="M34 22L38 48" stroke-width="5.5"/><path d="M14 22L11 46" stroke-width="5.5"/><path d="M10 14L38 62" stroke-width="3.2"/></g></g>
+</g>
+<path d="M0 246C200 241 420 250 640 245S820 248 900 244V260H0Z" fill="#010f0b" opacity=".85"/>
+</svg>"""
+
+
+def banner_html(root):
+    b = BANNER
+    if not (b.get("enabled") and (b.get("text") or b.get("title_bn"))):
+        return ""
+    title_bn = b.get("title_bn") or "মহান বিজয় দিবস"
+    kicker_bn = b.get("kicker_bn") or ""
+    sub_bn = b.get("sub_bn") or ""
+    flag = ('<svg class="vd-flagsvg" viewBox="0 0 200 120" role="img" aria-label="Flag of Bangladesh">'
+            '<rect width="200" height="120" fill="#006a4e"/><circle cx="90" cy="60" r="40" fill="#f42a41"/></svg>')
+    art = VD_ART
+    img = b.get("image")
+    if img:
+        if os.path.exists(os.path.join(ROOT, "images", img)):
+            art = f'<img class="vd-photo" src="{root}images/{esc(img)}" alt="" loading="eager">'
+        else:
+            warn(f"banner image images/{img} not found, using the built-in artwork")
+    return (f'<section class="vd-banner no-print" id="evtBanner" hidden data-from="{esc(b.get("from",""))}" '
+            f'data-to="{esc(b.get("to",""))}" aria-label="Victory Day">\n'
+            f'<div class="vd-art" aria-hidden="true">{art}</div>\n'
+            f'<div class="wrap vd-in">\n'
+            f'<div class="vd-flagwrap" aria-hidden="true"><span class="vd-pole"></span><div class="vd-flagwave">{flag}</div></div>\n'
+            f'<div class="vd-text">\n'
+            + (f'<p class="vd-kicker" lang="bn">{esc(kicker_bn)}</p>\n' if kicker_bn else "")
+            + f'<h2 class="vd-title" lang="bn">{esc(title_bn)}</h2>\n'
+            + (f'<p class="vd-sub" lang="bn">{esc(sub_bn)}</p>\n' if sub_bn else "")
+            + (f'<p class="vd-en">{esc(b["text"])}</p>\n' if b.get("text") else "")
+            + '</div>\n</div>\n<div class="vd-stripe" aria-hidden="true"></div>\n</section>\n')
+
 
 
 def chrome_top(active, root):
@@ -535,11 +600,7 @@ def chrome_top(active, root):
     boot = ""
     if BOOT and active == "home" and root == "":
         boot = f'<div class="boot" id="boot" data-name="{esc(SITE["name"]).upper()}" aria-hidden="true"><pre id="bootText"></pre><p>Click or press any key to skip</p></div>\n'
-    ban = ""
-    if BANNER.get("enabled") and BANNER.get("text"):
-        ban = (f'<div class="evt-banner no-print" id="evtBanner" hidden data-from="{esc(BANNER.get("from",""))}" data-to="{esc(BANNER.get("to",""))}" role="status">'
-               f'<span class="evt-flag" aria-hidden="true"></span><span>{esc(BANNER["text"])}</span>'
-               f'<button type="button" id="evtClose" aria-label="Dismiss banner">&times;</button></div>\n')
+    ban = banner_html(root)
     return f"""{boot}{bg}<a class="skip" href="#main">Skip to content</a>
 {ban}
 <div class="strip"><div class="wrap strip-in">
@@ -695,9 +756,9 @@ def page_home(posts):
     slides_html = slideshow_panel(slides) if slides else ""
     areas = ""
     for a in AREAS:
-        stage = ""
+        stage = status_tag(a)
         areas += f"""<section class="panel px"><div class="panel-head"><span class="led info"></span><h2>{esc(a['id'])}</h2>{stage}</div>
-<div class="panel-body"><div class="area-top">{icon(a['icon'])}{stage_pill(a.get('stage'))}</div><h3 class="area-title">{esc(a['title'])}</h3>
+<div class="panel-body"><div class="area-top">{icon(a['icon'])}</div><h3 class="area-title">{esc(a['title'])}</h3>
 <p>{esc(a['summary'])}</p>
 <div class="readouts">{''.join(readout(r) for r in a['readouts'][:2])}</div>
 <ul class="links"><li><a href="research.html#{a['id']}">Open research bench</a></li></ul></div></section>"""
@@ -829,6 +890,16 @@ def stage_pill(s):
     return f'<span class="stage {STAGE_CLS.get((s or "").lower(), "mute")}">{esc(s)}</span>' if s else ""
 
 
+def status_tag(a):
+    """Glowing square LED plus a mono label, like an ONLINE indicator."""
+    txt = a.get("status") or a.get("stage")
+    if not txt:
+        return ""
+    tone = a.get("status_tone") or STAGE_CLS.get((a.get("stage") or "").lower(), "mute")
+    tone = {"warn": "wip", "ok": "ok", "wip": "wip", "info": "info", "mute": "mute"}.get(tone, "mute")
+    return f'<span class="stag {tone}"><i aria-hidden="true"></i>{esc(txt)}</span>'
+
+
 def page_research():
     blocks = ""
     for a in AREAS:
@@ -836,15 +907,17 @@ def page_research():
         if a.get("post"):
             rel += f'<li><a href="blog/{esc(a["post"])}.html">Background note</a></li>'
         rel_html = f'<ul class="links">{rel}</ul>' if rel else ""
-        stage = f'<span class="ph-meta">{esc(a["stage"])}</span>' if a.get("stage") else ""
+        stage = status_tag(a)
         cw_html = (f'<p class="fine"><strong>Coursework:</strong> {", ".join(esc(c) for c in a.get("coursework", []))}</p>'
                    if a.get("coursework") else "")
         blocks += f"""<section class="panel px" id="{a['id']}"><div class="panel-head"><span class="led info"></span><h2>{esc(a['id'])}</h2>{stage}</div>
 <div class="panel-body"><div class="grid g-2" style="gap:24px;align-items:start">
 <div><div class="area-head">{icon(a['icon'])}<h3>{esc(a['title'])}</h3></div><p>{esc(a['summary'])}</p>{chips(a.get('keywords'))}{cw_html}{rel_html}</div>
-<div class="area-side"><div class="stage-right">{stage_pill(a.get('stage'))}</div><div class="readouts">{''.join(readout(r) for r in a['readouts'])}</div></div></div></div></section>"""
-    ov = "".join(f'<li><a href="#{esc(a["id"])}"><span class="ov-name">{esc(a.get("short") or a["title"])}</span>{stage_pill(a.get("stage"))}</a></li>' for a in AREAS)
-    overview = f'<nav class="area-ov" aria-label="Research areas at a glance"><ul>{ov}</ul></nav>'
+<div class="area-side"><div class="readouts">{''.join(readout(r) for r in a['readouts'])}</div></div></div></div></section>"""
+    ov = "".join(f'<li><a href="#{esc(a["id"])}"><span class="ov-name">{esc(a.get("short") or a["title"])}</span>{status_tag(a)}</a></li>' for a in AREAS)
+    overview = (f'<nav class="area-ov" aria-label="Research areas at a glance"><ul>{ov}</ul></nav>'
+                '<p class="stag-key" aria-hidden="true"><span class="stag ok"><i></i>Current</span><span class="stag wip"><i></i>In development</span>'
+                '<span class="stag info"><i></i>Experience</span><span class="stag mute"><i></i>Interest</span></p>')
     body = f"""<div class="page-pad"><h1 class="page-title">Research</h1>
 <p class="lede">Five areas that meet at the receiver front end: antennas, channels, optical links, RF circuits and analog circuits.</p></div>
 {overview}
