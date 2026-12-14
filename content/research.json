@@ -5,6 +5,8 @@
       "icon": "ris",
       "title": "Antennas and Metasurfaces",
       "stage": "Experienced",
+      "status": "Research experience",
+      "status_tone": "info",
       "summary": "Design and simulation of antennas, RIS metasurfaces, and microwave components across frequency bands—covering impedance matching, electromagnetic simulation, and VNA/horn-antenna measurement workflows.",
       "readouts": [
         {
@@ -34,6 +36,8 @@
       "icon": "net",
       "title": "Wireless Communication and Channel Modeling",
       "stage": "Active",
+      "status": "Research experience",
+      "status_tone": "info",
       "summary": "Statistical channel modeling and SISO versus MIMO link analysis across UMi, UMa, and RMa scenarios under LOS, NLOS, and multipath propagation conditions.",
       "readouts": [
         {
@@ -63,6 +67,8 @@
       "icon": "laser",
       "title": "Free-Space Optical Communication",
       "stage": "Current Research",
+      "status": "Current research",
+      "status_tone": "ok",
       "summary": "Modeling terrestrial free-space optical and underwater optical wireless (UWOC) links under atmospheric turbulence, fog, turbidity, and pointing errors for UAV and AUV scenarios, evaluated via BER, eye diagrams, SNR, and outage probability.",
       "readouts": [
         {
@@ -89,6 +95,8 @@
       "icon": "antenna",
       "title": "RFIC Design",
       "stage": "Exploring",
+      "status": "Research interest",
+      "status_tone": "mute",
       "summary": "Transistor-level silicon RF front-end building blocks—including low-noise amplifiers, mixers, and oscillators—evaluated through S-parameters, stability/Smith-chart load analysis, noise figure, and linearity.",
       "readouts": [
         {
@@ -121,6 +129,8 @@
       "icon": "chip",
       "title": "Analog IC Design",
       "stage": "Developing",
+      "status": "Active development",
+      "status_tone": "wip",
       "summary": "Design and verification of CMOS VCOs, LDOs, op-amps, and biasing circuits across process nodes—covering analytical sizing, schematic simulation, PVT corners, physical layout, and post-layout analysis to GDSII.",
       "readouts": [
         {

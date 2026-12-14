@@ -563,11 +563,14 @@
     ]
   },
   "banner": {
-    "_help": "Shows between the two dates (inclusive, Dhaka time). Set enabled to false to hide.",
+    "_help": "Shows between the two dates (inclusive, Dhaka time) and cannot be dismissed. Set enabled to false to hide. Optional: put a real photo in images/ and set image to its file name to use it instead of the built-in artwork.",
     "enabled": true,
-    "from": "2026-12-14",
-    "to": "2026-12-17",
-    "text": "Happy Victory Day, Bangladesh. 16 December.",
-    "flag": true
+    "from": "2026-12-15",
+    "to": "2026-12-24",
+    "kicker_bn": "১৬ ডিসেম্বর ১৯৭১ · ৫৫তম বিজয় দিবস",
+    "title_bn": "মহান বিজয় দিবস",
+    "sub_bn": "মুক্তিযুদ্ধের সকল শহীদ ও বীর মুক্তিযোদ্ধাদের প্রতি বিনম্র শ্রদ্ধা",
+    "text": "Happy Victory Day, Bangladesh. Remembering 1971.",
+    "image": ""
   }
 }
