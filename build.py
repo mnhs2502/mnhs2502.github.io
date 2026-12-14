@@ -605,8 +605,7 @@ def chrome_top(active, root):
 {ban}
 <div class="strip"><div class="wrap strip-in">
   <span class="led ok"></span><span>Online</span><span class="sep">|</span>
-  <span>Dhaka UTC+6 <b id="clock">--:--:--</b></span><span class="sep hide-sm">|</span>
-  <span class="hide-sm">{esc(PROFILE['affiliation'].split('(')[-1].rstrip(')') if '(' in PROFILE['affiliation'] else PROFILE['affiliation'])} · EEE</span>
+  <span>Dhaka UTC+6 <b id="clock">--:--:--</b></span>
   <span class="strip-r"><span class="sig" id="sig" role="img" aria-label="Scroll progress"><i></i><i></i><i></i><i></i><i></i></span><button class="crt-btn" id="crtBtn" type="button" aria-pressed="false" title="Toggle CRT scanlines">CRT</button></span>
 </div></div>
 <div class="bar"><div class="wrap bar-in">
