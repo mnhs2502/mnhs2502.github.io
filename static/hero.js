@@ -229,13 +229,16 @@
   size(); kick();
 })();
 
-/* Event banner (shown only between its two dates, Dhaka time, not dismissible) and rotating quote strip */
+/* Event banner (shown only between its two dates, Dhaka time; the cross hides it until the next page load) and rotating quote strip */
 (function () {
   'use strict';
   var bn = document.getElementById('evtBanner');
   if (bn) {
     var today = new Date(Date.now() + 6 * 3600000).toISOString().slice(0, 10), f = bn.getAttribute('data-from'), t = bn.getAttribute('data-to');
     if ((!f || today >= f) && (!t || today <= t)) bn.hidden = false;
+    /* Closing only hides it for this page view. Nothing is stored, so it returns on every visit and page load. */
+    var x = document.getElementById('evtClose');
+    if (x) x.addEventListener('click', function () { bn.hidden = true; });
   }
   var st = document.getElementById('quoteStrip');
   if (!st) return;
